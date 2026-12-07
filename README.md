@@ -1,6 +1,6 @@
 <div align="center">
   <h1>ClubManager</h1>
-  <p>Digitale Vereinsverwaltung – Mitglieder, Kommunikation, Beiträge und Events in einer Anwendung.</p>
+  <p>Digital club administration: members, communication, fees and events in one application.</p>
 
   <img src="https://img.shields.io/badge/Java-21-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java 21">
   <img src="https://img.shields.io/badge/Spring_Boot-4.x-6DB33F?style=flat-square&logo=springboot&logoColor=white" alt="Spring Boot">
@@ -22,84 +22,80 @@ Team project at ZHAW (module PM4), built for a real client. This is a cleaned-up
 
 ---
 
-## Inhaltsverzeichnis
+## Contents
 
-- [Funktionsumfang](#funktionsumfang)
-- [Architektur](#architektur)
-- [Sicherheit](#sicherheit)
-- [Rollen & Berechtigungen](#rollen--berechtigungen)
-- [Lokale Entwicklung](#lokale-entwicklung)
-- [Dokumentation](#dokumentation)
-
----
-
-## Überblick
-
-Der **ClubManager** ist eine webbasierte Anwendung zur zentralen Verwaltung von Vereinsmitgliedern, Kommunikation,
-Mitgliedsbeiträgen und Veranstaltungen. Ursprünglich für die **Standschützengesellschaft Neumünster (SSGN)** entwickelt,
-bietet er die nötige Flexibilität für Vereine jeglicher Art.
-
-Die modulare Architektur ermöglicht es Vereinen, nur die Funktionen zu aktivieren, die sie tatsächlich benötigen – ein
-vielseitiges Werkzeug für administrative Effizienz.
+- [Features](#features)
+- [Architecture](#architecture)
+- [Security](#security)
+- [Roles and permissions](#roles-and-permissions)
+- [Local development](#local-development)
+- [Documentation](#documentation)
 
 ---
 
-## Funktionsumfang
+## Overview
 
-### Mitgliederverwaltung
+**ClubManager** is a web application for managing club members, communication, membership fees and events in one place. Originally developed for the **Standschützengesellschaft Neumünster (SSGN)**, a shooting club, it is flexible enough for clubs of any kind.
 
-- Manuelle Erfassung und Bearbeitung von Mitgliedern.
-- **CSV-Import** für die Massenverwaltung von Mitgliedern.
-- Flexible **Gruppenstruktur**: Zuweisung von Mitgliedern zu mehreren Gruppen (z. B. Vorstand, Trainer, U17-Team).
-
-### Kommunikationsmodul
-
-- Versand von E-Mails an Einzelpersonen oder gesamte Gruppen.
-- Unterstützung von Anhängen (PDF-Rechnungen, Einladungen).
-- **iCal-Integration** für Veranstaltungseinladungen.
-
-### Eventmodul
-
-- Erstellung und Verwaltung von Vereinsveranstaltungen.
-- Direktes Zu-/Absagesystem (RSVP) für Mitglieder.
-- Gezielte Kommunikation für Veranstaltungsteilnehmer.
-
+The modular architecture lets clubs enable only the features they actually need.
 
 ---
 
-## Architektur
+## Features
 
-Die Anwendung folgt einer dreischichtigen Architektur mit strikter Trennung von Frontend, Backend und Datenhaltung. Die Kommunikation zwischen den Schichten erfolgt zustandslos über REST und JSON.
+### Member management
 
-| Schicht   | Technologie   | Verantwortlichkeit                              |
-|-----------|---------------|-------------------------------------------------|
-| Frontend  | React 19      | Single Page Application, komponentenbasierte UI |
-| API       | REST / JSON   | Zustandslose HTTP-Schnittstelle                 |
-| Backend   | Spring Boot 4 | Geschäftslogik, Sicherheit, REST-Controller     |
-| Datenbank | PostgreSQL 16 | Persistente Datenhaltung                        |
+- Create and edit members manually
+- **CSV import** for managing members in bulk
+- Flexible **groups**: assign members to several groups (e.g. board, trainers, U17 team)
 
----
+### Communication
 
-## Sicherheit
+- Send e-mails to individuals or whole groups
+- Attachments (PDF invoices, invitations)
+- **iCal integration** for event invitations
 
-- **Authentifizierung** – Zugang ausschliesslich für registrierte Benutzer.
-- **Rollenbasierte Zugriffskontrolle (RBAC)** – Jede Funktion ist an eine explizite Rollenberechtigung geknüpft.
+### Events
 
----
-
-## Rollen & Berechtigungen
-
-| Rolle                 | Zugriffsbereich                             |
-|-----------------------|---------------------------------------------|
-| Administrator         | Vollzugriff auf alle Module                 |
-| Gruppenleiter/Trainer | Gruppenmitglieder, Kommunikation, Events    |
-| Mitglied              | Eigenes Profil, Eventanmeldung              |
+- Create and manage club events
+- Direct RSVP for members
+- Targeted messages to event participants
 
 ---
 
-## Lokale Entwicklung
+## Architecture
 
-### Voraussetzungen
+The application has three layers with a strict separation of frontend, backend and data storage. The layers communicate statelessly over REST and JSON.
+
+| Layer    | Technology    | Responsibility                               |
+|----------|---------------|----------------------------------------------|
+| Frontend | React 19      | Single page application, component-based UI  |
+| API      | REST / JSON   | Stateless HTTP interface                     |
+| Backend  | Spring Boot 4 | Business logic, security, REST controllers   |
+| Database | PostgreSQL    | Persistent storage                           |
+
+---
+
+## Security
+
+- **Authentication**: access for registered users only
+- **Role-based access control (RBAC)**: every function requires an explicit role permission
+
+---
+
+## Roles and permissions
+
+| Role                   | Access                                   |
+|------------------------|------------------------------------------|
+| Administrator          | Full access to all modules               |
+| Group leader / trainer | Group members, communication, events     |
+| Member                 | Own profile, event registration          |
+
+---
+
+## Local development
+
+### Requirements
 
 - Java 21+
 - Node.js 20+
@@ -108,43 +104,43 @@ Die Anwendung folgt einer dreischichtigen Architektur mit strikter Trennung von 
 
 ### Setup
 
-**1. Repository klonen**
+**1. Clone the repository**
 
 ```bash
-   git clone https://github.com/Midaspavia/clubmanager.git
-   cd clubmanager
-   ```
-
-**2. Datenbank einrichten** <br>
-Docker muss gestartet sein.
-
-```bash
-   docker compose up -d
+git clone https://github.com/Midaspavia/clubmanager.git
+cd clubmanager
 ```
 
-**3. Backend starten**
+**2. Start the database** (Docker must be running)
 
 ```bash
-   cd backend
-   ./mvnw spring-boot:run
+docker compose up -d
 ```
 
-**4. Frontend starten**
+**3. Start the backend**
 
 ```bash
-   cd frontend
-   npm install
-   npm run orval
-   npm run dev
+cd backend
+./mvnw spring-boot:run
 ```
 
-Die Anwendung ist anschliessend unter `http://localhost:5173` erreichbar. Die API läuft standardmässig auf Port `8080`.
+**4. Start the frontend**
+
+```bash
+cd frontend
+npm install
+npm run orval
+npm run dev
+```
+
+The application then runs at `http://localhost:5173`. The API uses port `8080` by default.
 
 ---
 
-## Dokumentation
-Anleitungen zu Backend, Frontend, Datenbank und Testing liegen im Ordner [`docs/`](docs).
+## Documentation
+
+Guides for backend, frontend, database and testing are in the [`docs/`](docs) folder (partly in German).
 
 ---
 
-<sub>Entwickelt an der ZHAW im Rahmen von PM4 · Auftraggeber: Standschützengesellschaft Neumünster (SSGN)</sub>
+<sub>Developed at ZHAW in module PM4 · Client: Standschützengesellschaft Neumünster (SSGN)</sub>
