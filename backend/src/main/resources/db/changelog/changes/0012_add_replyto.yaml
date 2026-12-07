@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0012_1
+      author: Florin Buffet
+      changes:
+        - addColumn:
+            tableName: email
+            columns:
+              - column:
+                  name: reply_to
+                  type: varchar(255)
+                  constraints:
+                    nullable: true
+      rollback:
+        - dropColumn:
+            tableName: email
+            columnName: reply_to

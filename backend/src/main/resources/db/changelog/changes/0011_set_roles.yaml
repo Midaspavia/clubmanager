@@ -1,0 +1,37 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0011_1
+      author: Florin Buffet
+      context: dev
+      changes:
+        - update:
+            tableName: user_account
+            columns:
+              - column:
+                  name: role
+                  value: ADMIN
+            where: id = '019cd7f9-fe99-7fc3-850b-29c2b2b301f2'
+
+        - update:
+            tableName: user_account
+            columns:
+              - column:
+                  name: role
+                  value: TRAINER
+            where: id = '018f0a10-7b21-7a11-b001-111111111111'
+
+        - update:
+            tableName: user_account
+            columns:
+              - column:
+                  name: role
+                  value: MEMBER
+            where: id = '018f0a10-7b28-7a11-b008-888888888888'
+
+        - update:
+            tableName: user_account
+            columns:
+              - column:
+                  name: role
+                  value: NONE
+            where: id = '018f0a10-7b28-7a11-b008-999999999999'

@@ -1,0 +1,39 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0017_1
+      author: Malo Jaboulet
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - createTable:
+            columns:
+              - column:
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_log_entry
+                  name: id
+                  type: UUID
+              - column:
+                  constraints:
+                    nullable: false
+                  name: message
+                  type: TEXT
+              - column:
+                  constraints:
+                    nullable: false
+                  name: level
+                  type: VARCHAR(10)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: timestamp
+                  type: timestamp
+              - column:
+                  constraints:
+                    nullable: false
+                  name: logger
+                  type: VARCHAR(255)
+              - column:
+                  name: exception
+                  type: TEXT
+            tableName: log_entry

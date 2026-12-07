@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - include:
+      file: classpath:db/changelog/db.changelog-master.yaml
+  - include:
+      file: classpath:db/changelog/member-controller-seed.yaml
+  - include:
+      file: classpath:db/changelog/event-controller-seed.yaml
+  - include:
+      file: classpath:db/changelog/logs-seed.yaml

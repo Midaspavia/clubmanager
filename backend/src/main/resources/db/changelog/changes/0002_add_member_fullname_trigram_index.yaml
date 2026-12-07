@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0002_1
+      author: Leo Widmer
+      changes:
+        - sql:
+            dbms: "postgresql"
+            sql: "CREATE EXTENSION IF NOT EXISTS pg_trgm;"
+
+  - changeSet:
+      id: 0002_2
+      author: Leo Widmer
+      changes:
+        - sql:
+            dbms: "postgresql"
+            sql: "CREATE INDEX idx_trgm_members_full_name ON member USING GIN((first_name || ' ' || last_name) gin_trgm_ops);"

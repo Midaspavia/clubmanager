@@ -1,0 +1,14 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0021_1
+      author: Malo Jaboulet
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - insert:
+            tableName: groups
+            columns:
+              - column: { name: id, value: "49da6e1b-bc0c-4dfc-b81e-45aed8ef8d43" }
+              - column: { name: name, value: "Club" }
+              - column: { name: description, value: "Die Club Gruppe mit allen Mitgliedern" }
+              - column: { name: short_name, value: "CLUB" }
+              - column: { name: color, value: "#003366" }

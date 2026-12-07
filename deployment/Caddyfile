@@ -1,0 +1,55 @@
+:80 {
+    redir https://{$DOMAIN}{uri} 301
+}
+
+{$DOMAIN} {
+    root * /usr/share/caddy
+    encode gzip
+
+    # GLOBAL HEADERS:
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+
+        # Hide server identity
+        -Server
+    }
+
+    # PGADMIN PROXY
+    handle /pgadmin/* {
+        reverse_proxy pgadmin:80 {
+            header_up X-Script-Name /pgadmin
+        }
+    }
+
+    # API PROXY
+    handle_path /api/* {
+        reverse_proxy backend:8080
+    }
+
+    # FRONTEND FALLBACK
+    handle {
+        header {
+            # Anti-clickjacking
+            X-Frame-Options "SAMEORIGIN"
+
+            # No MIME sniffing
+            X-Content-Type-Options "nosniff"
+
+            # Referrer policy
+            Referrer-Policy "strict-origin-when-cross-origin"
+
+            # Restrict browser features
+            Permissions-Policy "geolocation=(), microphone=(), camera=()"
+
+            # Cross-origin policies
+            Cross-Origin-Opener-Policy "same-origin"
+            Cross-Origin-Resource-Policy "same-origin"
+
+            # Content-Security-Policy
+            Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://flagcdn.com; connect-src 'self'; font-src 'self'; frame-src 'self' https://www.google.com https://maps.google.com; frame-ancestors 'none';"
+        }
+
+        try_files {path} /index.html
+        file_server
+    }
+}

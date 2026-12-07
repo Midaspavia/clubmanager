@@ -1,0 +1,11 @@
+root=true
+
+# Default for ALL files
+[*]
+indent_style = space
+indent_size = 4
+charset = utf-8
+end_of_line = CRLF
+
+[*.{yml,yaml}]
+indent_size = 2

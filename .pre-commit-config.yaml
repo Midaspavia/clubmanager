@@ -1,0 +1,26 @@
+exclude: '^docs/'
+default_stages: [pre-commit]
+minimum_pre_commit_version: "3.2.0"
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-json
+      - id: check-toml
+      - id: check-xml
+      - id: check-yaml
+      - id: debug-statements
+      - id: check-builtin-literals
+      - id: check-case-conflict
+      - id: check-docstring-first
+      - id: detect-private-key
+  - repo: local
+    hooks:
+      - id: spotless
+        name: spotless formatter
+        entry: cmd /c "cd backend && mvnw.cmd spotless:apply"
+        language: system
+        pass_filenames: false

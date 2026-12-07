@@ -1,0 +1,50 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0007_1
+      author: Florin Buffet
+      changes:
+        - createTable:
+            tableName: jwt_refresh_token
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: user_account_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    referencedTableName: user_account
+                    referencedColumnNames: id
+                    foreignKeyName: fk_jwt_refresh_token_on_user_account
+                    deleteCascade: true
+
+              - column:
+                  name: revoked
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: expiry_date
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+  - changeSet:
+      id: 0007_2
+      author: Florin Buffet
+      changes:
+        - addColumn:
+            tableName: user_account
+            columns:
+              - column:
+                  name: role
+                  type: VARCHAR(50)
+                  defaultValue: 'NONE'
+                  constraints:
+                    nullable: false

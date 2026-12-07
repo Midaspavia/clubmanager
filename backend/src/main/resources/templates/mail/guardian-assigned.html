@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <title>Vormund eingetragen</title>
+    <link rel="icon" href="/static/logo.png" type="image/png">
+</head>
+<body>
+<p>Hallo <span th:text="${guardianName}"></span></p>
+<p>Du wurdest als Vormund für <strong th:text="${memberName}"></strong> eingetragen.</p>
+<p>Falls das nicht korrekt ist oder du Fragen hast, melde dich bitte beim <span th:text="#{club.name}"></span> Team.</p>
+<p>Vielen Dank und sportliche Grüsse<br/>
+    <span th:text="#{club.name}"></span></p>
+</body>
+</html>

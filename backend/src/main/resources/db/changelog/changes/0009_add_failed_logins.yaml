@@ -1,0 +1,38 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0009_1
+      author: Florin Buffet
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - createTable:
+            columns:
+              - column:
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_failed_logins
+                  name: id
+                  type: UUID
+              - column:
+                  name: ip_address
+                  type: VARCHAR(255)
+              - column:
+                  name: user_account_id
+                  type: UUID
+              - column:
+                  constraints:
+                    nullable: false
+                  name: timestamp
+                  type: DATETIME
+            tableName: failed_logins
+  - changeSet:
+      id: 0009_2
+      author: Malo Jaboulet
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: user_account_id
+            baseTableName: failed_logins
+            constraintName: fk_failed_logins_on_user_account
+            referencedColumnNames: id
+            referencedTableName: user_account

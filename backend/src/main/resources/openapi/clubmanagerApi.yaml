@@ -1,0 +1,2200 @@
+openapi: 3.0.3
+info:
+  title: Mitgliederverwaltung
+  description: Mitgliederverwaltung
+  version: 1.0.0
+servers:
+  - url: /v1
+paths:
+  /login/:
+    post:
+      summary: Login and get JWT Tokens
+      operationId: login
+      tags:
+        - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      responses:
+        '200':
+          description: Tokens generated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /first-admin/:
+    get:
+      summary: Check if the first admin exists
+      operationId: checkFirstAdminExists
+      tags:
+        - auth
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: boolean
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    post:
+      summary: Create the first admin account
+      operationId: createFirstAdmin
+      tags:
+        - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FirstAdminRequest'
+        required: true
+      responses:
+        '201':
+          description: First admin created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /refresh/:
+    post:
+      summary: Refreshes current session by providing a valid refresh token
+      operationId: refresh
+      tags:
+        - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+        required: true
+      responses:
+        '200':
+          description: Token refreshed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /logout/:
+    post:
+      summary: Logout and revoke refresh token
+      operationId: logout
+      tags:
+        - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+        required: true
+      responses:
+        '204':
+          description: Logged out
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /password/change/{id}:
+    post:
+      summary: Change password using the old password.
+      operationId: changePasswordOldPassword
+      tags:
+        - auth
+      parameters:
+        - name: id
+          in: path
+          description: Id of UserAccount
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordWithOldPassword'
+        required: true
+      responses:
+        '204':
+          description: Password changed
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /password/change/:
+    post:
+      summary: Change password using a password reset token.
+      operationId: changePasswordResetToken
+      tags:
+        - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordWithResetToken'
+        required: true
+      responses:
+        '204':
+          description: Password changed
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /password/reset/:
+    post:
+      summary: Trigger Password Reset E-Mail.
+      operationId: resetPassword
+      tags:
+        - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequest'
+        required: true
+      responses:
+        '204':
+          description: Password reset email sent if email exists
+  /password/reset/{id}:
+    post:
+      summary: Revoke current password and send password-reset-email
+      operationId: revokeAndResetPassword
+      tags:
+        - auth
+      parameters:
+        - name: id
+          in: path
+          description: Id of member
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Password reset email sent if email exists
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /email/change/request/{id}:
+    post:
+      summary: Request email change - sends confirmation email to the new email address
+      description: |
+        **Allowed roles:** MEMBER, TRAINER, ADMIN
+      operationId: requestEmailChange
+      tags:
+        - auth
+      parameters:
+        - name: id
+          in: path
+          description: Id of UserAccount
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequestEmailChangeRequest'
+        required: true
+      responses:
+        '204':
+          description: Email change request sent - confirmation email sent to new address
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /email/change/confirm/:
+    post:
+      summary: Confirm email change using the token from the confirmation email.
+      operationId: confirmEmailChange
+      tags:
+        - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmEmailChangeRequest'
+        required: true
+      responses:
+        '204':
+          description: Email changed successfully
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '410':
+            $ref: '#/components/responses/Gone'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  # ──────────────────────────────────────────────
+  # MEMBERS (Mitglieder)
+  # ──────────────────────────────────────────────
+  /members/{id}:
+    get:
+      summary: Get a member
+      description: |
+        **Allowed roles:** ADMIN
+      operationId: getMember
+      tags:
+        - member
+      parameters:
+        - name: id
+          in: path
+          description: Id of member
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: A member
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    patch:
+      summary: Update a member
+      description: |
+        **Allowed roles:** ADMIN
+      operationId: updateMember
+      tags:
+        - member
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Member'
+        required: true
+      parameters:
+        - name: id
+          in: path
+          description: The id of the member
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Member updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      summary: Delete a member
+      description: |
+        **Allowed roles:** ADMIN
+      operationId: deleteMember
+      tags:
+        - member
+      parameters:
+        - name: id
+          in: path
+          description: The id of the member
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Member deleted (no content)
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/GuardianConflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /members/{id}/role:
+    post:
+      summary: Update member role
+      description: |
+        **Allowed roles:** ADMIN
+      operationId: updateMemberRole
+      tags:
+        - member
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateMemberRoleRequest'
+      responses:
+        '204':
+          description: Role updated
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /members:
+    get:
+      summary: List all members (paginate)
+      operationId: listMembers
+      tags:
+        - member
+      description: |
+        **Allowed roles:** ADMIN, TRAINER (only Firstname, Lastname, Gender, Email, Phone, Birthdate and Groups) |
+        Returns a paginated list of members. Use the dedicated POST /members/search endpoint for complex search/filtering.
+      parameters:
+        - name: page
+          in: query
+          description: Page number (1-based)
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: size
+          in: query
+          description: Page size (items per page)
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 20
+      responses:
+        '200':
+          description: A page of members
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberPage'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    post:
+      summary: Create a new member
+      description: |
+        **Allowed roles:** ADMIN
+      operationId: createMember
+      tags:
+        - member
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Member'
+        required: true
+      responses:
+        '201':
+          description: Member created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /members/search:
+    post:
+      summary: Search members using a SearchRequest (filters + pagination)
+      description: |
+        **Allowed roles:** ADMIN, TRAINER (only Firstname, Lastname, Gender, Email, Phone, Birthdate and Groups)
+      operationId: searchMembers
+      tags:
+        - member
+      requestBody:
+        description: SearchRequest object containing search filters (name, groupId) and pagination (page, size).
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SearchRequest'
+      responses:
+        '200':
+          description: A page of members matching the search criteria
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /members/export:
+    post:
+      summary: Export members as CSV
+      operationId: exportMembersCsv
+      tags:
+        - member
+      description: |
+        **Allowed roles:** ADMIN, TRAINER (only Firstname, Lastname, Gender, Email, Phone, Birthdate and Groups) |
+        description: Export members as a CSV file. Provide an optional `SearchRequest` in the body to filter members.
+      requestBody:
+        description: Optional search/filter object to limit exported members
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SearchRequest'
+      responses:
+        '200':
+          description: CSV export of members
+          headers:
+            Content-Disposition:
+              description: Indicates that the content should be downloaded as a file
+              schema:
+                type: string
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /members/import:
+    post:
+      summary: Import members from CSV
+      operationId: importMembersCsv
+      tags:
+        - member
+      description: |
+        **Allowed roles:** ADMIN
+        >-
+        Import members from a CSV file. Submit a multipart/form-data request with a
+        `file` field containing the CSV. A header row is required. An optional
+        `delimiter` field controls the separator used for parsing (default is a comma).
+        The response contains counts and any errors encountered.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                delimiter:
+                  type: string
+      responses:
+        '200':
+          description: Import result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  # ──────────────────────────────────────────────
+  # GROUPS (Gruppen)
+  # ──────────────────────────────────────────────
+  /groups:
+    get:
+      summary: List all groups
+      operationId: listGroups
+      description: |
+        **Allowed roles:** ADMIN, TRAINER (only groups they are in)
+      tags:
+        - group
+      responses:
+        '200':
+          description: A list of groups
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GroupShort'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    post:
+      summary: Create a new group
+      operationId: createGroup
+      description: |
+        **Allowed roles:** ADMIN
+      tags:
+        - group
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Group'
+        required: true
+      responses:
+        '201':
+          description: Group created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Group'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /groups/{id}:
+    get:
+      summary: Get a group
+      operationId: getGroup
+      description: |
+        **Allowed roles:** ADMIN, TRAINER (only groups they are in)
+      tags:
+        - group
+      parameters:
+        - name: id
+          in: path
+          description: Id of group
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: A group
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Group'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    patch:
+      summary: Update a group
+      operationId: updateGroup
+      description: |
+        **Allowed roles:** ADMIN
+      tags:
+        - group
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Group'
+        required: true
+      parameters:
+        - name: id
+          in: path
+          description: The id of the group
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Group updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Group'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      summary: Delete a group
+      operationId: deleteGroup
+      description: |
+          **Allowed roles:** ADMIN
+      tags:
+        - group
+      parameters:
+        - name: id
+          in: path
+          description: The id of the group
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Group deleted (no content)
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /groups/{id}/members:
+    post:
+      summary: Add a member to a group
+      operationId: addMemberToGroup
+      tags:
+        - group
+      description: |
+        **Allowed roles:** ADMIN
+        Add a member to the group with the given id. Provide the member ID and leader flag in the request body.
+      parameters:
+        - name: id
+          in: path
+          description: The id of the group
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        description: Object containing the member ID and leader flag to add to the group
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                memberId:
+                  type: string
+                  format: uuid
+                  nullable: false
+                isGroupLeader:
+                  type: boolean
+                  nullable: false
+              required:
+                - memberId
+                - isGroupLeader
+      responses:
+        '200':
+          description: Member added to group successfully
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /groups/{id}/move:
+    post:
+      summary: Move members to another group
+      operationId: moveMembersToGroup
+      tags:
+        - group
+      description: |
+        **Allowed roles:** ADMIN
+        Move multiple members to another group. Provide a list of member IDs and the target group ID.
+      parameters:
+        - name: id
+          in: path
+          description: The id of the source group (members will be moved from this group)
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        description: Object containing member IDs to move and the target group ID
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GroupTransferRequest'
+      responses:
+        '200':
+          description: Members moved successfully
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /groups/{id}/copy:
+    post:
+      summary: Copy members to another group
+      operationId: copyMembersToGroup
+      tags:
+        - group
+      description: |
+        **Allowed roles:** ADMIN
+        Copy multiple members to another group without removing them from the source group. Provide a list of member IDs and the target group ID.
+      parameters:
+        - name: id
+          in: path
+          description: The id of the source group (members will be copied from this group)
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        description: Object containing member IDs to copy and the target group ID
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GroupTransferRequest'
+      responses:
+        '200':
+          description: Members copied successfully
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /groups/{groupId}/members/{memberId}:
+    delete:
+      summary: Remove a member from a group
+      operationId: removeMemberFromGroup
+      description: |
+          **Allowed roles:** ADMIN
+      tags:
+        - group
+      parameters:
+        - name: groupId
+          in: path
+          description: The id of the group
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: memberId
+          in: path
+          description: The id of the member to remove from the group
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Member removed from group successfully
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /groups/search:
+    post:
+      summary: Search groups by name
+      operationId: searchGroups
+      description: |
+        **Allowed roles:** ADMIN, TRAINER (only groups they are in)
+      tags:
+        - group
+      requestBody:
+        description: Object containing a `searchString` to match against group names.
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                searchString:
+                  type: string
+      responses:
+        '200':
+          description: A list of groups matching the search string
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GroupShort'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  # ──────────────────────────────────────────────
+  # EVENTS (Anlässe)
+  # ──────────────────────────────────────────────
+  /events:
+     get:
+       summary: List all events (paginated)
+       operationId: listEvents
+       tags:
+         - event
+       description: |
+         **Allowed roles:** ADMIN, TRAINER , MEMBER
+         >-
+         Returns a paginated list of events. Regular members only see events they are
+         invited to; admins see all events. Use POST /events/search for complex filtering.
+       parameters:
+         - name: page
+           in: query
+           required: false
+           schema:
+             type: integer
+             minimum: 1
+             default: 1
+         - name: size
+           in: query
+           required: false
+           schema:
+             type: integer
+             minimum: 1
+             default: 20
+       responses:
+         '200':
+           description: A page of events
+           content:
+             application/json:
+               schema:
+                 $ref: '#/components/schemas/EventPage'
+         '401':
+           $ref: '#/components/responses/Unauthorized'
+         '500':
+           $ref: '#/components/responses/InternalServerError'
+     post:
+       summary: Create a new event
+       operationId: createEvent
+       description: |
+         **Allowed roles:** ADMIN, TRAINER
+       tags:
+         - event
+       requestBody:
+         required: true
+         content:
+           application/json:
+             schema:
+               $ref: '#/components/schemas/EventWrite'
+       responses:
+         '201':
+           description: Event created
+           content:
+             application/json:
+               schema:
+                 $ref: '#/components/schemas/Event'
+         '400':
+           $ref: '#/components/responses/BadRequest'
+         '401':
+           $ref: '#/components/responses/Unauthorized'
+         '403':
+           $ref: '#/components/responses/Forbidden'
+         '500':
+           $ref: '#/components/responses/InternalServerError'
+
+  /events/search:
+     post:
+       summary: Search events by name or location (supports pagination)
+       operationId: searchEvents
+       tags:
+         - event
+       description: |
+         **Allowed roles:** ADMIN, TRAINER , MEMBER
+         >-
+         Search events by name and location. Returns a paginated result of matching events.
+         Regular members only see events they are invited to; admins see all events.
+       requestBody:
+         description: SearchRequest object containing search filters (searchString, groupId) and pagination (page, size).
+         required: true
+         content:
+           application/json:
+             schema:
+               $ref: '#/components/schemas/EventSearchRequest'
+       responses:
+         '200':
+           description: A page of events matching the search criteria
+           content:
+             application/json:
+               schema:
+                 $ref: '#/components/schemas/EventPage'
+         '400':
+           $ref: '#/components/responses/BadRequest'
+         '401':
+           $ref: '#/components/responses/Unauthorized'
+         '500':
+           $ref: '#/components/responses/InternalServerError'
+
+  /events/{id}:
+    get:
+      summary: Get a single event
+      operationId: getEvent
+      tags:
+        - event
+      description: |
+        **Allowed roles:** ADMIN, TRAINER , MEMBER
+        >-
+        Returns full event details. Admins additionally receive participation
+        statistics and the full participant list.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Event detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventDetail'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    patch:
+      summary: Update an event
+      operationId: updateEvent
+      description: |
+        **Allowed roles:** ADMIN, TRAINER
+      tags:
+        - event
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventWrite'
+      responses:
+        '200':
+          description: Event updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    delete:
+      summary: Delete an event (Admin only)
+      operationId: deleteEvent
+      description: |
+        **Allowed roles:** ADMIN, TRAINER (only on events they organize)
+      tags:
+        - event
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Event deleted (no content)
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  # ──────────────────────────────────────────────
+  # PARTICIPANTS (Admin view)
+  # ──────────────────────────────────────────────
+  /events/{id}/participants:
+    get:
+      summary: List participants of an event (Admin only)
+      operationId: listEventParticipants
+      tags:
+        - event
+      description: >-
+        Returns every member who was invited to the event together with their
+        current participation status, group membership, and contact data (as shown in
+        the admin "Teilnehmerliste").
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: status
+          in: query
+          description: Filter by participation status
+          required: false
+          schema:
+            $ref: '#/components/schemas/ParticipationStatus'
+      responses:
+        '200':
+          description: List of participants
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EventParticipant'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  # ──────────────────────────────────────────────
+  # PARTICIPATION  (Teilnahme / Zusage / Absage)
+  # ──────────────────────────────────────────────
+  /events/{id}/participants/{memberId}:
+    put:
+      summary: Set/Override participation status for a specific member
+      operationId: setEventParticipation
+      tags:
+        - event
+      description: |
+        **Allowed roles:** ADMIN, TRAINER , MEMBER
+        >-
+        Allows the authenticated member to confirm (accepted) or decline (declined) their participation in the event.
+        Replaces any previously stored status.
+        Allows an admin to override or set the participation status on behalf of a specific member.
+      parameters:
+        - name: id
+          in: path
+          description: ID of the event
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: memberId
+          in: path
+          description: ID of the member
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - status
+              properties:
+                status:
+                  $ref: '#/components/schemas/ParticipationStatus'
+      responses:
+        '200':
+          description: Participation status successfully set/overridden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    $ref: '#/components/schemas/ParticipationStatus'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  # ──────────────────────────────────────────────
+  # STATISTICS (Admin view – also embedded in EventDetail)
+  # ──────────────────────────────────────────────
+
+  /events/{id}/statistics:
+    get:
+      summary: Get participation statistics for an event (Admin only)
+      operationId: getEventStatistics
+      description: |
+        **Allowed roles:** ADMIN, TRAINER (only for events they organize)
+      tags:
+        - event
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Participation statistics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventStatistics'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  # ──────────────────────────────────────────────
+  # Communication/Email
+  # ──────────────────────────────────────────────
+  /communication/email:
+    post:
+      summary: Send an email
+      description: |
+        **Allowed roles:** ADMIN, TRAINER (only on groups they lead and events they organize)
+      operationId: sendEmail
+      tags:
+        - communication
+      requestBody:
+        description: Object containing the email data
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Email'
+      responses:
+        '202':
+          description: Email processed successfully
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  # ──────────────────────────────────────────────
+  # Logs
+  # ──────────────────────────────────────────────
+  /logs/search:
+     post:
+       summary: Search logs (paginated)
+       operationId: searchLogs
+       tags:
+         - logs
+       description: |
+         **Allowed roles**: ADMIN
+
+         Returns a paginated list of system log entries.
+         Results can be filtered by log type (error/info/warning),
+         by time range (from/to) and by a free-text search string.
+         All filter parameters are optional and can be combined freely.
+       requestBody:
+         description: LogSearchRequest object containing search filters (type, from, to, searchString) and pagination (page, size).
+         required: true
+         content:
+           application/json:
+             schema:
+               $ref: '#/components/schemas/LogSearchRequest'
+       responses:
+         '200':
+           description: A page of log entries
+           content:
+             application/json:
+               schema:
+                 $ref: '#/components/schemas/LogPage'
+         '400':
+           $ref: '#/components/responses/BadRequest'
+         '401':
+           $ref: '#/components/responses/Unauthorized'
+         '403':
+           $ref: '#/components/responses/Forbidden'
+         '500':
+           $ref: '#/components/responses/InternalServerError'
+components:
+  responses:
+    BadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Not authorized
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: Forbidden
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Ressource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Conflict:
+      description: Conflict
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Gone:
+      description: Gone
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    InternalServerError:
+      description: Internal Server Error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    GuardianConflict:
+      description: Conflict - member cannot be deleted because other members reference them as guardian
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/GuardianConflict'
+    UnprocessableEntity:
+      description: Unprocessable Entity - the request was well-formed but contains semantic errors (e.g. invalid email address)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+  schemas:
+    Member:
+      title: Member
+      type: object
+      required:
+        - firstName
+        - lastName
+        - email
+      properties:
+        id:
+          type: string
+          format: uuid
+        firstName:
+          type: string
+        lastName:
+          type: string
+        ahv:
+          type: string
+        licenseNumber:
+          type: string
+        birthDate:
+          type: string
+          format: date
+        email:
+          type: string
+        phone:
+          type: string
+        address:
+          $ref: '#/components/schemas/Address'
+        guardian:
+          type: string
+          format: uuid
+        joinDate:
+          type: string
+          format: date
+        gender:
+          type: string
+          enum:
+            - male
+            - female
+            - other
+        groups:
+          type: array
+          items:
+            $ref: "#/components/schemas/GroupShort"
+        comment:
+          type: string
+        nationality:
+          type: string
+        role:
+          type: string
+          enum:
+            - admin
+            - trainer
+            - member
+            - none
+
+    FirstAdminRequest:
+      title: FirstAdminRequest
+      type: object
+      required:
+        - member
+        - password
+      properties:
+        member:
+          $ref: '#/components/schemas/Member'
+        password:
+          type: string
+
+    GroupMember:
+      title: GroupMember
+      type: object
+      properties:
+        memberId:
+          type: string
+          format: uuid
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        birthDate:
+          type: string
+          format: date
+        isGroupLeader:
+          type: boolean
+          description: Whether the member is a leader of the group
+
+    Address:
+      title: Address
+      type: object
+      properties:
+        street:
+          type: string
+        country:
+          type: string
+        city:
+          type: string
+        postcode:
+          type: string
+
+    Group:
+      title: Group
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        members:
+          type: array
+          items:
+            $ref: '#/components/schemas/GroupMember'
+        leader:
+          type: array
+          items:
+            type: string
+            format: uuid
+        shortName:
+          type: string
+        color:
+          type: string
+          description: Hex color code for the group
+
+    GroupShort:
+      title: GroupShort
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        shortName:
+          type: string
+        color:
+          type: string
+          description: Hex color code for the group
+
+    SearchRequest:
+      title: SearchRequest
+      type: object
+      description: Search and filter parameters for listing members. All fields are optional.
+      properties:
+        searchString:
+          type: string
+          description: A general search string that matches against member name, email, street, city, postcode, country, phone and AHV number.
+        groups:
+          type: array
+          items:
+            type: string
+          description: Filter members that belong to the given groups (by group short name)
+        birthDateFrom:
+          type: string
+          format: date
+          description: Filter members born on or after this date (inclusive)
+        birthDateTo:
+          type: string
+          format: date
+          description: Filter members born on or before this date (inclusive)
+        page:
+          type: integer
+          minimum: 1
+          default: 1
+          description: Page number (1-based)
+        size:
+          type: integer
+          minimum: 1
+          default: 20
+          description: Page size (items per page)
+      example:
+        searchString: "Müller"
+        group: "Trainer"
+        birthDateFrom: "1990-01-01"
+        birthDateTo: "2000-12-31"
+        page: 1
+        size: 25
+
+    EventSearchRequest:
+        title: EventSearchRequest
+        type: object
+        description: Search filters for listing events. All fields are optional.
+        properties:
+          searchString:
+            type: string
+            description: Free-text search against event name and location
+          groupId:
+            type: string
+            format: uuid
+            description: Filter events belonging to a specific group
+          types:
+            type: array
+            items:
+              $ref: '#/components/schemas/EventType'
+            description: Filter by event types
+          page:
+            type: integer
+            minimum: 1
+            default: 1
+            description: Page number (1-based)
+          size:
+            type: integer
+            minimum: 1
+            default: 20
+            description: Page size (items per page)
+
+    LogSearchRequest:
+       title: LogSearchRequest
+       type: object
+       description: Search filters for listing logs. All fields are optional.
+       properties:
+         searchString:
+           type: string
+           description: Free-text search string matched against the log message and optional context fields (e.g. source, traceId).
+         type:
+           $ref: '#/components/schemas/LogType'
+         from:
+           type: string
+           format: date-time
+           description: Start of the time range filter (inclusive). ISO 8601 date-time string, e.g. "2024-01-01T00:00:00Z".
+         to:
+           type: string
+           format: date-time
+           description: End of the time range filter (inclusive). ISO 8601 date-time string, e.g. "2024-01-31T23:59:59Z".
+         page:
+           type: integer
+           minimum: 1
+           default: 1
+           description: Page number (1-based)
+         size:
+           type: integer
+           minimum: 1
+           default: 20
+           description: Page size (items per page)
+
+    Error:
+      title: Error
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: integer
+          format: int32
+        message:
+          type: string
+    ImportResult:
+      title: ImportResult
+      type: object
+      properties:
+        processed:
+          type: integer
+        created:
+          type: integer
+        updated:
+          type: integer
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImportError'
+    ImportError:
+      title: ImportError
+      type: object
+      properties:
+        line:
+          type: integer
+        message:
+          type: string
+    GuardianConflict:
+      title: GuardianConflict
+      type: object
+      required:
+        - code
+        - message
+        - guardianId
+        - blockingCount
+      properties:
+        code:
+          type: integer
+          format: int32
+          description: HTTP status code (409)
+        message:
+          type: string
+          description: human-readable message explaining why deletion is blocked
+        guardianId:
+          type: string
+          format: uuid
+          description: id of the guardian that is referenced
+        blockingChildren:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChildOfGuardian'
+          description: members referencing the guardian
+    MemberPage:
+      title: MemberPage
+      type: object
+      required:
+        - content
+        - pageNumber
+        - pageSize
+        - totalElements
+        - totalPages
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/Member'
+        pageNumber:
+          type: integer
+          description: Current page number (1-based)
+        pageSize:
+          type: integer
+          description: Number of items in page
+        totalElements:
+          type: integer
+          description: Total number of matching members
+        totalPages:
+          type: integer
+          description: Total pages available
+
+    ChildOfGuardian:
+      title: ChildOfGuardian
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        firstName:
+          type: string
+        lastName:
+          type: string
+    Email:
+      title: Email
+      type: object
+      required:
+        - receiver_members
+        - receiver_groups
+        - receiver_events
+        - reply_to_email
+        - subject
+        - body
+      properties:
+        receiver_members:
+          type: array
+          description: A list of member IDs receiving the email
+          items:
+            type: string
+            format: UUID
+        receiver_groups:
+          type: array
+          description: A list of group IDs receiving the email
+          items:
+            type: string
+            format: UUID
+        receiver_events:
+          type: array
+          description: A list of event IDs receiving the email
+          items:
+            type: string
+            format: UUID
+        reply_to_email:
+          type: string
+          description: The email address to use as the Reply-To header
+        subject:
+          type: string
+          description: The subject line of the email
+        body:
+          type: string
+          description: The content/body of the email
+        attachments:
+          type: array
+          description: Optional list of file attachments
+          items:
+            $ref: '#/components/schemas/Attachment'
+        calendar_invite:
+          $ref: '#/components/schemas/CalendarInvite'
+
+
+    Attachment:
+      title: Attachment
+      type: object
+      required:
+        - filename
+        - contentType
+        - content
+      properties:
+        filename:
+          type: string
+        contentType:
+          type: string
+        content:
+          type: string
+          format: byte
+          description: Base64 encoded file content
+
+    CalendarInvite:
+      title: CalendarInvite
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        location:
+          type: string
+        startTime:
+          type: string
+          format: date-time
+        endTime:
+          type: string
+          format: date-time
+
+    ParticipationStatus:
+      type: string
+      description: Participation status of a member for an event
+      enum:
+        - accepted
+        - declined
+        - open
+
+    EventType:
+      type: string
+      description: Classification of the event (shown as "Typ" in the detail view)
+      enum:
+        - COMPETITION
+        - TRAINING
+        - MATCH
+        - TOURNAMENT
+        - CAMP
+        - REHEARSAL
+        - CONCERT
+        - MEETING
+        - ASSEMBLY
+        - WORKSHOP
+        - COURSE
+        - SEMINAR
+        - SOCIAL
+        - TEAM_BUILDING
+        - NETWORKING
+        - CELEBRATION
+        - REGISTRATION
+        - INFORMATION
+        - BOARD_MEETING
+        - GENERAL_ASSEMBLY
+        - FUNDRAISER
+        - PUBLIC_EVENT
+        - OPEN_DAY
+        - TRAVEL
+        - ACCOMMODATION
+        - OTHER
+
+    EventWrite:
+      title: EventWrite
+      description: Payload for creating or updating an event (Admin only)
+      type: object
+      required:
+        - name
+        - date
+        - startTime
+      properties:
+        name:
+          type: string
+          description: Event title
+        description:
+          type: string
+          description: Long description / welcome text shown at the top of the detail page
+        type:
+          $ref: '#/components/schemas/EventType'
+        date:
+          type: string
+          format: date
+          description: Date of the event (e.g. "2024-05-15")
+        startTime:
+          type: string
+          description: Start time in HH:mm format (e.g. "09:00")
+        endTime:
+          type: string
+          description: End time in HH:mm format (e.g. "17:00")
+        assemblyTime:
+          type: string
+          description: Optional assembly / gathering time in HH:mm (e.g. "08:30")
+        location:
+          $ref: '#/components/schemas/EventLocation'
+        registrationDeadline:
+          type: string
+          format: date
+          description: Last date to sign up (Anmeldefrist)
+        invitedGroupIds:
+          type: array
+          description: IDs of groups whose members are invited
+          items:
+            type: string
+            format: uuid
+        invitedMemberIds:
+          type: array
+          description: IDs of individual members who are invited (in addition to the group invitations)
+          items:
+            type: string
+            format: uuid
+        organiserId:
+          type: string
+          format: uuid
+          description: Member ID of the event organiser
+        material:
+          type: string
+          description: Free-text material list shown in the detail view
+        misc:
+          type: string
+          description: Free-text miscellaneous notes shown in the detail view (Divers)
+
+    Event:
+      title: Event
+      description: Summarised event data used in list views
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        type:
+          $ref: '#/components/schemas/EventType'
+        date:
+          type: string
+          format: date
+        startTime:
+          type: string
+        registrationDeadline:
+          type: string
+          format: date
+        location:
+          $ref: '#/components/schemas/EventLocation'
+        invitedGroups:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventGroupRef'
+        myParticipation:
+          $ref: '#/components/schemas/ParticipationStatus'
+        statistics:
+          $ref: '#/components/schemas/EventStatistics'
+
+    EventDetail:
+      title: EventDetail
+      description: >-
+        Full event detail, including all fields visible on the detail page.
+        Admins additionally receive statistics and the participant list.
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        type:
+          $ref: '#/components/schemas/EventType'
+        date:
+          type: string
+          format: date
+        startTime:
+          type: string
+        endTime:
+          type: string
+        assemblyTime:
+          type: string
+        location:
+          $ref: '#/components/schemas/EventLocation'
+        registrationDeadline:
+          type: string
+          format: date
+        invitedGroups:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventGroupRef'
+        responsibleContact:
+          $ref: '#/components/schemas/ResponsibleContact'
+        material:
+          type: string
+        misc:
+          type: string
+        myParticipation:
+          $ref: '#/components/schemas/ParticipationStatus'
+        statistics:
+          $ref: '#/components/schemas/EventStatistics'
+        participants:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventParticipant'
+          description: Only present for admin users
+
+    EventPage:
+      title: EventPage
+      type: object
+      required:
+        - content
+        - pageNumber
+        - pageSize
+        - totalElements
+        - totalPages
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/Event'
+        pageNumber:
+          type: integer
+        pageSize:
+          type: integer
+        totalElements:
+          type: integer
+        totalPages:
+          type: integer
+
+    EventLocation:
+      title: EventLocation
+      type: object
+      properties:
+        name:
+          type: string
+          description: Venue / facility name (e.g. "Sportanlage Mitte")
+        street:
+          type: string
+        city:
+          type: string
+        postcode:
+          type: string
+        country:
+          type: string
+
+    EventGroupRef:
+      title: EventGroupRef
+      description: Lightweight group reference used inside event payloads
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        shortName:
+          type: string
+        color:
+          type: string
+          description: Hex color code used for the group badge
+
+    EventStatistics:
+      title: EventStatistics
+      description: Aggregated participation counts for an event (Only visible to admins)
+      type: object
+      properties:
+        accepted:
+          type: integer
+          description: Number of accepted (Zusagen)
+        declined:
+          type: integer
+          description: Number of declined (Absagen)
+        open:
+          type: integer
+          description: Number of invited members who have not yet responded
+        totalInvited:
+          type: integer
+          description: Total number of invited members (accepted + declined + open)
+
+    ResponsibleContact:
+      title: ResponsibleContact
+      description: Contact information for the responsible person of an event
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+    EventParticipant:
+      title: EventParticipant
+      description: A member invited to an event, with their participation status and contact data
+      type: object
+      properties:
+        memberId:
+          type: string
+          format: uuid
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        status:
+          $ref: '#/components/schemas/ParticipationStatus'
+    LoginRequest:
+      title: LoginRequest
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+    ChangePasswordWithOldPassword:
+      type: object
+      required:
+        - old_password
+        - new_password
+      properties:
+        old_password:
+          type: string
+        new_password:
+          type: string
+    ChangePasswordWithResetToken:
+      type: object
+      required:
+        - password_reset_token
+        - new_password
+      properties:
+        password_reset_token:
+          type: string
+        new_password:
+          type: string
+    PasswordResetRequest:
+      type: object
+      required:
+        - email
+      properties:
+        email:
+          type: string
+    ConfirmEmailChangeRequest:
+      type: object
+      required:
+        - email_change_token
+      properties:
+        email_change_token:
+          type: string
+    RequestEmailChangeRequest:
+      type: object
+      required:
+        - newEmail
+      properties:
+        newEmail:
+          type: string
+          description: The new email address to change to
+    GroupTransferRequest:
+      title: GroupTransferRequest
+      description: Request payload for copying or moving members from one group to another.
+      type: object
+      required:
+        - memberIds
+        - targetGroupId
+      properties:
+        memberIds:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            format: uuid
+            nullable: false
+        targetGroupId:
+          type: string
+          format: uuid
+    RefreshRequest:
+      title: RefreshRequest
+      type: object
+      required:
+        - refreshToken
+      properties:
+        refreshToken:
+          type: string
+    TokenResponse:
+      title: TokenResponse
+      type: object
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+    UpdateMemberRoleRequest:
+      title: UpdateMemberRoleRequest
+      type: object
+      required:
+        - role
+      properties:
+        role:
+          type: string
+          enum:
+            - ADMIN
+            - TRAINER
+            - MEMBER
+            - NONE
+    LogType:
+      type: string
+      description: Severity level of a log entry
+      enum:
+        - error
+        - warn
+        - info
+
+    LogEntry:
+        title: LogEntry
+        type: object
+        required:
+          - id
+          - type
+          - message
+          - timestamp
+        properties:
+          id:
+            type: string
+            format: uuid
+            description: Unique identifier of the log entry
+          type:
+            $ref: '#/components/schemas/LogType'
+          message:
+            type: string
+            description: Human-readable log message
+          timestamp:
+            type: string
+            format: date-time
+            description: ISO 8601 date-time when the log entry was created
+          source:
+            type: string
+            description: >-
+              Optional identifier of the service or component that produced
+              the log entry (e.g. "AuthService")
+
+    LogPage:
+        title: LogPage
+        type: object
+        required:
+          - content
+          - pageNumber
+          - pageSize
+          - totalElements
+          - totalPages
+        properties:
+          content:
+            type: array
+            items:
+              $ref: '#/components/schemas/LogEntry'
+          totalErrors:
+            type: integer
+            description: Number of log entries with type "error"
+          totalWarnings:
+            type: integer
+            description: Number of log entries with type "warn"
+          totalInfos:
+            type: integer
+            description: Number of log entries with type "info"
+          pageNumber:
+            type: integer
+            description: Current page number (1-based)
+          pageSize:
+            type: integer
+            description: Number of items per page
+          totalElements:
+            type: integer
+            description: Total number of log entries matching the current filter
+          totalPages:
+            type: integer
+            description: Total number of pages available

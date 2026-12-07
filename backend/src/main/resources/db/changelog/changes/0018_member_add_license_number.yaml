@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0018_1
+      author: Midas Pavia Dominguez
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addColumn:
+            tableName: member
+            columns:
+              - column:
+                  name: license_number
+                  type: VARCHAR(100)

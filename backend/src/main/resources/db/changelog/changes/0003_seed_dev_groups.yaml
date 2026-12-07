@@ -1,0 +1,177 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0003_1
+      author: Florin Buffet
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      context: dev
+      changes:
+        - insert:
+            tableName: groups
+            columns:
+              - column: { name: id, value: "11111111-1111-1111-1111-111111111111" }
+              - column: { name: name, value: "Administration" }
+              - column: { name: description, value: "Administrative team" }
+              - column: { name: short_name, value: "ADMIN" }
+              - column: { name: color, value: "#1F2937" }
+
+        - insert:
+            tableName: groups
+            columns:
+              - column: { name: id, value: "22222222-2222-2222-2222-222222222222" }
+              - column: { name: name, value: "Finance" }
+              - column: { name: description, value: "Finance and accounting" }
+              - column: { name: short_name, value: "FIN" }
+              - column: { name: color, value: "#16A34A" }
+
+        - insert:
+            tableName: groups
+            columns:
+              - column: { name: id, value: "33333333-3333-3333-3333-333333333333" }
+              - column: { name: name, value: "IT" }
+              - column: { name: description, value: "IT and infrastructure" }
+              - column: { name: short_name, value: "IT" }
+              - column: { name: color, value: "#2563EB" }
+
+        - insert:
+            tableName: groups
+            columns:
+              - column: { name: id, value: "44444444-4444-4444-4444-444444444444" }
+              - column: { name: name, value: "Marketing" }
+              - column: { name: description, value: "Marketing and communication" }
+              - column: { name: short_name, value: "MKT" }
+              - column: { name: color, value: "#DB2777" }
+
+        - insert:
+            tableName: groups
+            columns:
+              - column: { name: id, value: "55555555-5555-5555-5555-555555555555" }
+              - column: { name: name, value: "Operations" }
+              - column: { name: description, value: "Operations and logistics" }
+              - column: { name: short_name, value: "OPS" }
+              - column: { name: color, value: "#F59E0B" }
+        - insert:
+            tableName: groups
+            columns:
+              - column: { name: id, value: "66666666-6666-6666-6666-666666666666" }
+              - column: { name: name, value: "HR" }
+              - column: { name: description, value: "Human resources" }
+              - column: { name: short_name, value: "HR" }
+              - column: { name: color, value: "#0EA5E9" }
+        - insert:
+            tableName: groups
+            columns:
+              - column: { name: id, value: "77777777-7777-7777-7777-777777777777" }
+              - column: { name: name, value: "Legal" }
+              - column: { name: description, value: "Legal affairs" }
+              - column: { name: short_name, value: "LEG" }
+              - column: { name: color, value: "#6B7280" }
+        - insert:
+            tableName: groups
+            columns:
+              - column: { name: id, value: "88888888-8888-8888-8888-888888888888" }
+              - column: { name: name, value: "Sales" }
+              - column: { name: description, value: "Sales team" }
+              - column: { name: short_name, value: "SALE" }
+              - column: { name: color, value: "#22C55E" }
+        - insert:
+            tableName: groups
+            columns:
+              - column: { name: id, value: "99999999-9999-9999-9999-999999999999" }
+              - column: { name: name, value: "Support" }
+              - column: { name: description, value: "Customer support" }
+              - column: { name: short_name, value: "SUP" }
+              - column: { name: color, value: "#F97316" }
+        - insert:
+            tableName: groups
+            columns:
+              - column: { name: id, value: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa" }
+              - column: { name: name, value: "Engineering" }
+              - column: { name: description, value: "Software engineering" }
+              - column: { name: short_name, value: "ENG" }
+              - column: { name: color, value: "#6366F1" }
+        - insert:
+            tableName: groups
+            columns:
+              - column: { name: id, value: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb" }
+              - column: { name: name, value: "Design" }
+              - column: { name: description, value: "Product design" }
+              - column: { name: short_name, value: "DSGN" }
+              - column: { name: color, value: "#EC4899" }
+  - changeSet:
+      id: 0003_2
+      author: Florin Buffet
+      context: dev
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - insert:
+            tableName: group_member
+            columns:
+              - column: { name: member_id, value: "019cd7f9-fe99-7fc3-850b-29c2b2b301f2" } # Max
+              - column: { name: group_id, value: "11111111-1111-1111-1111-111111111111" }
+              - column: { name: is_group_leader, valueBoolean: true }
+        - insert:
+            tableName: group_member
+            columns:
+              - column: { name: member_id, value: "018f0a10-7b21-7a11-b001-111111111111" } # Anna
+              - column: { name: group_id, value: "11111111-1111-1111-1111-111111111111" }
+              - column: { name: is_group_leader, valueBoolean: false }
+        - insert:
+            tableName: group_member
+            columns:
+              - column: { name: member_id, value: "018f0a10-7b22-7a11-b002-222222222222" } # Peter
+              - column: { name: group_id, value: "11111111-1111-1111-1111-111111111111" }
+              - column: { name: is_group_leader, valueBoolean: false }
+        - insert:
+            tableName: group_member
+            columns:
+              - column: { name: member_id, value: "018f0a10-7b22-7a11-b002-222222222222" } # Peter
+              - column: { name: group_id, value: "33333333-3333-3333-3333-333333333333" }
+              - column: { name: is_group_leader, valueBoolean: true }
+        - insert:
+            tableName: group_member
+            columns:
+              - column: { name: member_id, value: "018f0a10-7b27-7a11-b007-777777777777" } # Markus
+              - column: { name: group_id, value: "33333333-3333-3333-3333-333333333333" }
+              - column: { name: is_group_leader, valueBoolean: false }
+        - insert:
+            tableName: group_member
+            columns:
+              - column: { name: member_id, value: "018f0a10-7b21-7a11-b001-111111111111" } # Anna
+              - column: { name: group_id, value: "22222222-2222-2222-2222-222222222222" }
+              - column: { name: is_group_leader, valueBoolean: true }
+        - insert:
+            tableName: group_member
+            columns:
+              - column: { name: member_id, value: "018f0a10-7b25-7a11-b005-555555555555" } # Sara
+              - column: { name: group_id, value: "22222222-2222-2222-2222-222222222222" }
+              - column: { name: is_group_leader, valueBoolean: false }
+        - insert:
+            tableName: group_member
+            columns:
+              - column: { name: member_id, value: "018f0a10-7b25-7a11-b005-555555555555" } # Sara
+              - column: { name: group_id, value: "66666666-6666-6666-6666-666666666666" }
+              - column: { name: is_group_leader, valueBoolean: true }
+        - insert:
+            tableName: group_member
+            columns:
+              - column: { name: member_id, value: "018f0a10-7b30-7a11-b010-101010101010" } # Laura
+              - column: { name: group_id, value: "66666666-6666-6666-6666-666666666666" }
+              - column: { name: is_group_leader, valueBoolean: false }
+        - insert:
+            tableName: group_member
+            columns:
+              - column: { name: member_id, value: "018f0a10-7b33-7a11-b013-131313131313" } # Jan
+              - column: { name: group_id, value: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa" }
+              - column: { name: is_group_leader, valueBoolean: true }
+        - insert:
+            tableName: group_member
+            columns:
+              - column: { name: member_id, value: "018f0a10-7b29-7a11-b009-999999999999" } # Daniel
+              - column: { name: group_id, value: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa" }
+              - column: { name: is_group_leader, valueBoolean: false }
+        - insert:
+            tableName: group_member
+            columns:
+              - column: { name: member_id, value: "018f0a10-7b32-7a11-b012-121212121212" } # Sophie
+              - column: { name: group_id, value: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa" }
+              - column: { name: is_group_leader, valueBoolean: false }

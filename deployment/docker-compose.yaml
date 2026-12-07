@@ -1,0 +1,80 @@
+services:
+
+  postgres:
+    image: postgres:latest
+    container_name: vereinsmanager-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: vereinsmanager
+      POSTGRES_USER: vereinsmanager-user
+      POSTGRES_PASSWORD: vereinsmanager-password
+    volumes:
+      - vereinsmanager-postgres:/var/lib/postgresql
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: vereinsmanager-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_CONFIG_APPLICATION_ROOT: '"/pgadmin"'
+      PGADMIN_CONFIG_SCRIPT_NAME: '"/pgadmin"'
+      PGADMIN_CONFIG_ENHANCED_COOKIE_PROTECTION: "False"
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+      - ./pgadmin/servers.json:/pgadmin4/servers.json
+    depends_on:
+      - postgres
+
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: vereinsmanager-backend
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      MAIL_HOST: ${MAIL_HOST}
+      MAIL_PORT: ${MAIL_PORT}
+      MAIL_USERNAME: ${MAIL_USERNAME}
+      MAIL_PASSWORD: ${MAIL_PASSWORD}
+      MAIL_FROMADDRESS: ${MAIL_FROMADDRESS}
+      DB_USERNAME: vereinsmanager-user
+      DB_PASSWORD: vereinsmanager-password
+      DB_HOST: jdbc:postgresql://postgres:5432/vereinsmanager
+      JWT_SECRET: ${JWT_SECRET}
+    depends_on:
+      - postgres
+
+  caddy:
+    build:
+        context: ..
+        dockerfile: deployment/Dockerfile
+        args:
+          VITE_API_BASE_URL: ${VITE_API_BASE_URL}
+          VITE_CLUB_NAME: ${VITE_CLUB_NAME}
+    container_name: vereinsmanager-caddy
+    restart: unless-stopped
+    user: "1000:1000" # First regular user on the host (not root)
+    depends_on:
+      - pgadmin
+      - backend
+    ports:
+      - "80:80"
+      - "443:443"
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  vereinsmanager-postgres:
+  pgadmin-data:
+  caddy-data:
+  caddy-config:

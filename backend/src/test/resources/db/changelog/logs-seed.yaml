@@ -1,0 +1,256 @@
+# Dummy log entries for testing
+databaseChangeLog:
+  - changeSet:
+      id: test-logs-seed-1
+      author: Malo Jaboulet
+      context: test
+      changes:
+        - insert:
+            tableName: log_entry
+            columns:
+              - column: { name: id, value: 10000000-0000-0000-0000-000000000001 }
+              - column: { name: message, value: "Application started successfully" }
+              - column: { name: level, value: INFO }
+              - column: { name: timestamp, value: "2026-05-08T08:00:00+02:00" }
+              - column: { name: logger, value: "ch.ssgn.clubmanager.backend.Application" }
+              - column: { name: exception, value: null }
+
+        - insert:
+            tableName: log_entry
+            columns:
+              - column: { name: id, value: 10000000-0000-0000-0000-000000000002 }
+              - column: { name: message, value: "Database connection pool initialized" }
+              - column: { name: level, value: INFO }
+              - column: { name: timestamp, value: "2026-05-08T08:01:00+02:00" }
+              - column: { name: logger, value: "com.zaxxer.hikari.HikariDataSource" }
+              - column: { name: exception, value: null }
+
+        - insert:
+            tableName: log_entry
+            columns:
+              - column: { name: id, value: 10000000-0000-0000-0000-000000000003 }
+              - column: { name: message, value: "User authentication attempt failed for user: invalid@example.com" }
+              - column: { name: level, value: WARN }
+              - column: { name: timestamp, value: "2026-05-08T08:02:00+02:00" }
+              - column: { name: logger, value: "ch.ssgn.clubmanager.backend.security.AuthService" }
+              - column: { name: exception, value: null }
+
+        - insert:
+            tableName: log_entry
+            columns:
+              - column: { name: id, value: 10000000-0000-0000-0000-000000000004 }
+              - column: { name: message, value: "Member record updated: John Doe (id: 22222222-2222-2222-2222-222222222222)" }
+              - column: { name: level, value: INFO }
+              - column: { name: timestamp, value: "2026-05-08T08:03:00+02:00" }
+              - column: { name: logger, value: "ch.ssgn.clubmanager.backend.service.MemberService" }
+              - column: { name: exception, value: null }
+
+        - insert:
+            tableName: log_entry
+            columns:
+              - column: { name: id, value: 10000000-0000-0000-0000-000000000005 }
+              - column: { name: message, value: "NullPointerException while processing group assignment" }
+              - column: { name: level, value: ERROR }
+              - column: { name: timestamp, value: "2026-05-08T08:04:00+02:00" }
+              - column: { name: logger, value: "ch.ssgn.clubmanager.backend.service.GroupService" }
+              - column: { name: exception, value: "java.lang.NullPointerException: Cannot invoke method on null object\n  at ch.ssgn.clubmanager.backend.service.GroupService.assignMember(GroupService.java:45)\n  at ch.ssgn.clubmanager.backend.controller.GroupController.addMember(GroupController.java:67)" }
+
+        - insert:
+            tableName: log_entry
+            columns:
+              - column: { name: id, value: 10000000-0000-0000-0000-000000000006 }
+              - column: { name: message, value: "Health check passed" }
+              - column: { name: level, value: DEBUG }
+              - column: { name: timestamp, value: "2026-05-08T08:05:00+02:00" }
+              - column: { name: logger, value: "ch.ssgn.clubmanager.backend.health.HealthCheck" }
+              - column: { name: exception, value: null }
+
+        - insert:
+            tableName: log_entry
+            columns:
+              - column: { name: id, value: 10000000-0000-0000-0000-000000000007 }
+              - column: { name: message, value: "Scheduled task executed: generate monthly reports" }
+              - column: { name: level, value: INFO }
+              - column: { name: timestamp, value: "2026-05-08T08:06:00+02:00" }
+              - column: { name: logger, value: "ch.ssgn.clubmanager.backend.scheduler.ReportScheduler" }
+              - column: { name: exception, value: null }
+
+        - insert:
+            tableName: log_entry
+            columns:
+              - column: { name: id, value: 10000000-0000-0000-0000-000000000008 }
+              - column: { name: message, value: "Potential security issue: Multiple failed login attempts from IP 192.168.1.100" }
+              - column: { name: level, value: WARN }
+              - column: { name: timestamp, value: "2026-05-08T08:07:00+02:00" }
+              - column: { name: logger, value: "ch.ssgn.clubmanager.backend.security.SecurityAudit" }
+              - column: { name: exception, value: null }
+
+        - insert:
+            tableName: log_entry
+            columns:
+              - column: { name: id, value: 10000000-0000-0000-0000-000000000009 }
+              - column: { name: message, value: "Email notification sent to admin@clubmanager.ch" }
+              - column: { name: level, value: INFO }
+              - column: { name: timestamp, value: "2026-05-08T08:08:00+02:00" }
+              - column: { name: logger, value: "ch.ssgn.clubmanager.backend.notification.EmailService" }
+              - column: { name: exception, value: null }
+
+        - insert:
+            tableName: log_entry
+            columns:
+              - column: { name: id, value: 10000000-0000-0000-0000-000000000010 }
+              - column: { name: message, value: "Database migration completed successfully version: 1.5.2" }
+              - column: { name: level, value: INFO }
+              - column: { name: timestamp, value: "2026-05-08T08:09:00+02:00" }
+              - column: { name: logger, value: "org.liquibase.Liquibase" }
+              - column: { name: exception, value: null }
+
+        - insert:
+            tableName: log_entry
+            columns:
+              - column: { name: id, value: 10000000-0000-0000-0000-000000000011 }
+              - column: { name: message, value: "Cache invalidated for member profiles" }
+              - column: { name: level, value: DEBUG }
+              - column: { name: timestamp, value: "2026-05-08T08:10:00+02:00" }
+              - column: { name: logger, value: "ch.ssgn.clubmanager.backend.cache.CacheManager" }
+              - column: { name: exception, value: null }
+
+        - insert:
+            tableName: log_entry
+            columns:
+              - column: { name: id, value: 10000000-0000-0000-0000-000000000012 }
+              - column: { name: message, value: "Event created: Annual General Meeting on 2026-06-15" }
+              - column: { name: level, value: INFO }
+              - column: { name: timestamp, value: "2026-05-08T08:11:00+02:00" }
+              - column: { name: logger, value: "ch.ssgn.clubmanager.backend.service.EventService" }
+              - column: { name: exception, value: null }
+
+        - insert:
+            tableName: log_entry
+            columns:
+              - column: { name: id, value: 10000000-0000-0000-0000-000000000013 }
+              - column: { name: message, value: "Database query timeout: Member list query exceeded 5000ms" }
+              - column: { name: level, value: WARN }
+              - column: { name: timestamp, value: "2026-05-08T08:12:00+02:00" }
+              - column: { name: logger, value: "ch.ssgn.clubmanager.backend.repository.MemberRepository" }
+              - column: { name: exception, value: null }
+
+        - insert:
+            tableName: log_entry
+            columns:
+              - column: { name: id, value: 10000000-0000-0000-0000-000000000014 }
+              - column: { name: message, value: "API endpoint response time: GET /members took 234ms" }
+              - column: { name: level, value: DEBUG }
+              - column: { name: timestamp, value: "2026-05-08T08:13:00+02:00" }
+              - column: { name: logger, value: "ch.ssgn.clubmanager.backend.interceptor.PerformanceMonitor" }
+              - column: { name: exception, value: null }
+
+        - insert:
+            tableName: log_entry
+            columns:
+              - column: { name: id, value: 10000000-0000-0000-0000-000000000015 }
+              - column: { name: message, value: "File upload failed: Unsupported file format .exe" }
+              - column: { name: level, value: ERROR }
+              - column: { name: timestamp, value: "2026-05-08T08:14:00+02:00" }
+              - column: { name: logger, value: "ch.ssgn.clubmanager.backend.service.FileUploadService" }
+              - column: { name: exception, value: "java.io.IOException: File type not allowed\n  at ch.ssgn.clubmanager.backend.service.FileUploadService.validate(FileUploadService.java:89)" }
+
+        - insert:
+            tableName: log_entry
+            columns:
+              - column: { name: id, value: 10000000-0000-0000-0000-000000000016 }
+              - column: { name: message, value: "Configuration reloaded successfully" }
+              - column: { name: level, value: INFO }
+              - column: { name: timestamp, value: "2026-05-08T08:15:00+02:00" }
+              - column: { name: logger, value: "ch.ssgn.clubmanager.backend.config.ConfigurationManager" }
+              - column: { name: exception, value: null }
+
+        - insert:
+            tableName: log_entry
+            columns:
+              - column: { name: id, value: 10000000-0000-0000-0000-000000000017 }
+              - column: { name: message, value: "Backup started for database: clubmanager_db" }
+              - column: { name: level, value: INFO }
+              - column: { name: timestamp, value: "2026-05-08T08:16:00+02:00" }
+              - column: { name: logger, value: "ch.ssgn.clubmanager.backend.maintenance.BackupService" }
+              - column: { name: exception, value: null }
+
+        - insert:
+            tableName: log_entry
+            columns:
+              - column: { name: id, value: 10000000-0000-0000-0000-000000000018 }
+              - column: { name: message, value: "Deprecated API endpoint used: GET /api/v1/users" }
+              - column: { name: level, value: WARN }
+              - column: { name: timestamp, value: "2026-05-08T08:17:00+02:00" }
+              - column: { name: logger, value: "ch.ssgn.clubmanager.backend.controller.UserController" }
+              - column: { name: exception, value: null }
+
+        - insert:
+            tableName: log_entry
+            columns:
+              - column: { name: id, value: 10000000-0000-0000-0000-000000000019 }
+              - column: { name: message, value: "SSL certificate will expire in 30 days" }
+              - column: { name: level, value: WARN }
+              - column: { name: timestamp, value: "2026-05-08T08:18:00+02:00" }
+              - column: { name: logger, value: "ch.ssgn.clubmanager.backend.security.CertificateMonitor" }
+              - column: { name: exception, value: null }
+
+        - insert:
+            tableName: log_entry
+            columns:
+              - column: { name: id, value: 10000000-0000-0000-0000-000000000020 }
+              - column: { name: message, value: "Report generated: Membership Statistics for Q2 2026" }
+              - column: { name: level, value: INFO }
+              - column: { name: timestamp, value: "2026-05-08T08:19:00+02:00" }
+              - column: { name: logger, value: "ch.ssgn.clubmanager.backend.service.ReportService" }
+              - column: { name: exception, value: null }
+
+        - insert:
+            tableName: log_entry
+            columns:
+              - column: { name: id, value: 10000000-0000-0000-0000-000000000021 }
+              - column: { name: message, value: "External API call failed: Payment gateway timeout" }
+              - column: { name: level, value: ERROR }
+              - column: { name: timestamp, value: "2026-05-08T08:20:00+02:00" }
+              - column: { name: logger, value: "ch.ssgn.clubmanager.backend.integration.PaymentGateway" }
+              - column: { name: exception, value: "java.net.SocketTimeoutException: Connection timeout\n  at ch.ssgn.clubmanager.backend.integration.PaymentGateway.processPayment(PaymentGateway.java:156)" }
+
+        - insert:
+            tableName: log_entry
+            columns:
+              - column: { name: id, value: 10000000-0000-0000-0000-000000000022 }
+              - column: { name: message, value: "User session created for john.doe@example.com" }
+              - column: { name: level, value: DEBUG }
+              - column: { name: timestamp, value: "2026-05-08T08:21:00+02:00" }
+              - column: { name: logger, value: "ch.ssgn.clubmanager.backend.security.SessionManager" }
+              - column: { name: exception, value: null }
+
+        - insert:
+            tableName: log_entry
+            columns:
+              - column: { name: id, value: 10000000-0000-0000-0000-000000000023 }
+              - column: { name: message, value: "Data import completed: 150 members imported from CSV" }
+              - column: { name: level, value: INFO }
+              - column: { name: timestamp, value: "2026-05-08T08:22:00+02:00" }
+              - column: { name: logger, value: "ch.ssgn.clubmanager.backend.service.ImportService" }
+              - column: { name: exception, value: null }
+
+        - insert:
+            tableName: log_entry
+            columns:
+              - column: { name: id, value: 10000000-0000-0000-0000-000000000024 }
+              - column: { name: message, value: "Inconsistent data detected: Member without assigned group" }
+              - column: { name: level, value: WARN }
+              - column: { name: timestamp, value: "2026-05-08T08:23:00+02:00" }
+              - column: { name: logger, value: "ch.ssgn.clubmanager.backend.validation.DataValidator" }
+              - column: { name: exception, value: null }
+
+        - insert:
+            tableName: log_entry
+            columns:
+              - column: { name: id, value: 10000000-0000-0000-0000-000000000025 }
+              - column: { name: message, value: "Invoice generated: #INV-2026-05-001" }
+              - column: { name: level, value: INFO }
+              - column: { name: timestamp, value: "2026-05-08T08:24:00+02:00" }
+              - column: { name: logger, value: "ch.ssgn.clubmanager.backend.service.InvoiceService" }
+              - column: { name: exception, value: null }

@@ -1,0 +1,42 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0015_1
+      author: Florin Buffet
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - createTable:
+            columns:
+              - column:
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_email_change_token
+                  name: token_hash
+                  type: VARCHAR(255)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: user_account_id
+                  type: UUID
+              - column:
+                  constraints:
+                    nullable: false
+                  name: new_email
+                  type: VARCHAR(255)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: expiry_date
+                  type: DATETIME
+            tableName: email_change_token
+  - changeSet:
+      id: 0015_2
+      author: Florin Buffet
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: user_account_id
+            baseTableName: email_change_token
+            constraintName: fk_email_change_token_on_user_account
+            referencedColumnNames: id
+            referencedTableName: user_account

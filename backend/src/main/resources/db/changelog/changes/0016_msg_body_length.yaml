@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0016_1
+      author: Florin Buffet
+      changes:
+        - modifyDataType:
+            tableName: email
+            columnName: html_body
+            newDataType: TEXT
+        - modifyDataType:
+            tableName: email
+            columnName: msg_body
+            newDataType: TEXT

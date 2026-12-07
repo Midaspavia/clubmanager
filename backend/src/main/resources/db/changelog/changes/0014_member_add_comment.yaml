@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0014_1
+      author: Florin Buffet
+      changes:
+        - addColumn:
+            tableName: member
+            columns:
+              - column:
+                  name: comment
+                  type: TEXT

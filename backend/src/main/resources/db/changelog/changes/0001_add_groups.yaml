@@ -1,0 +1,79 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0001_1
+      author: Elias Marti
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - createTable:
+            columns:
+              - column:
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_group
+                  name: id
+                  type: UUID
+              - column:
+                  constraints:
+                    nullable: false
+                  name: name
+                  type: VARCHAR(100)
+              - column:
+                  name: description
+                  type: VARCHAR(255)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: short_name
+                  type: VARCHAR(5)
+              - column:
+                  name: color
+                  type: VARCHAR(7)
+            tableName: groups
+  - changeSet:
+      id: 0001_2
+      author: Elias Marti
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - createTable:
+            columns:
+              - column:
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_group_member
+                  name: member_id
+                  type: UUID
+              - column:
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_group_member
+                  name: group_id
+                  type: UUID
+              - column:
+                  name: is_group_leader
+                  type: BOOLEAN
+            tableName: group_member
+  - changeSet:
+      id: 0001_3
+      author: Elias Marti
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: group_id
+            baseTableName: group_member
+            constraintName: fk_group_member_on_group
+            referencedColumnNames: id
+            referencedTableName: groups
+  - changeSet:
+      id: 0001_4
+      author: Elias Marti
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: member_id
+            baseTableName: group_member
+            constraintName: fk_group_member_on_member
+            referencedColumnNames: id
+            referencedTableName: member

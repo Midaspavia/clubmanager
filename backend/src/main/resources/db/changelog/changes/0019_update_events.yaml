@@ -1,0 +1,199 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0019_1
+      author: Gentian Matoshi
+      context: dev
+      changes:
+        - update:
+            tableName: events
+            columns:
+              - column:
+                  name: start_time
+                  value: "2027-04-10T18:30:00"
+              - column:
+                  name: end_time
+                  value: "2027-04-10T20:00:00"
+              - column:
+                  name: assembly_time
+                  value: "2027-04-10T18:15:00"
+              - column:
+                  name: registration_deadline
+                  value: "2027-04-08T12:00:00"
+            where: id = '018b0a10-7f35-7a11-b015-151515151422'
+
+        - update:
+            tableName: events
+            columns:
+              - column:
+                  name: start_time
+                  value: "2027-05-22T09:00:00"
+              - column:
+                  name: end_time
+                  value: "2027-05-22T17:30:00"
+              - column:
+                  name: assembly_time
+                  value: "2027-05-22T08:00:00"
+              - column:
+                  name: registration_deadline
+                  value: "2027-05-01T18:00:00"
+            where: id = '018b0a10-7f35-7a11-b015-151515151423'
+
+        - update:
+            tableName: events
+            columns:
+              - column:
+                  name: start_time
+                  value: "2026-06-22T09:00:00"
+              - column:
+                  name: end_time
+                  value: "2026-06-29T17:30:00"
+              - column:
+                  name: assembly_time
+                  value: "2026-06-22T08:00:00"
+              - column:
+                  name: registration_deadline
+                  value: "2026-05-18T18:00:00"
+            where: id = '018b0a10-7f35-7a11-b015-151515151421'
+
+        - update:
+            tableName: events
+            columns:
+              - column:
+                  name: start_time
+                  value: "2027-06-05T18:00:00"
+              - column:
+                  name: end_time
+                  value: "2027-06-05T22:00:00"
+              - column:
+                  name: assembly_time
+                  value: "2027-06-05T17:30:00"
+              - column:
+                  name: registration_deadline
+                  value: "2027-05-25T23:59:00"
+            where: id = '018b0a10-7f35-7a11-b015-151515151424'
+
+        - update:
+            tableName: events
+            columns:
+              - column:
+                  name: start_time
+                  value: "2027-07-03T13:00:00"
+              - column:
+                  name: end_time
+                  value: "2027-07-03T17:00:00"
+              - column:
+                  name: assembly_time
+                  value: "2027-07-03T12:45:00"
+              - column:
+                  name: registration_deadline
+                  value: "2027-06-25T17:00:00"
+            where: id = '018b0a10-7f35-7a11-b015-151515151425'
+
+        - update:
+            tableName: events
+            columns:
+              - column:
+                  name: start_time
+                  value: "2027-12-09T10:15:30"
+              - column:
+                  name: end_time
+                  value: "2027-12-11T10:15:30"
+              - column:
+                  name: assembly_time
+                  value: "2027-12-10T10:15:30"
+              - column:
+                  name: registration_deadline
+                  value: "2027-12-03T10:15:30"
+            where: id = '018b0a10-7f35-7a11-b015-151515151420'
+
+        - update:
+            tableName: events
+            columns:
+              - column:
+                  name: start_time
+                  value: "2027-08-16T11:00:00"
+              - column:
+                  name: end_time
+                  value: "2027-08-16T16:00:00"
+              - column:
+                  name: assembly_time
+                  value: "2027-08-16T10:30:00"
+              - column:
+                  name: registration_deadline
+                  value: "2027-08-01T12:00:00"
+            where: id = '018b0a10-7f35-7a11-b015-151515151426'
+
+        - update:
+            tableName: events
+            columns:
+              - column:
+                  name: start_time
+                  value: "2027-09-12T09:30:00"
+              - column:
+                  name: end_time
+                  value: "2027-09-12T12:30:00"
+              - column:
+                  name: assembly_time
+                  value: "2027-09-12T09:00:00"
+              - column:
+                  name: registration_deadline
+                  value: "2027-09-01T18:00:00"
+            where: id = '018b0a10-7f35-7a11-b015-151515151427'
+
+        - update:
+            tableName: events
+            columns:
+              - column:
+                  name: start_time
+                  value: "2027-10-24T19:00:00"
+              - column:
+                  name: end_time
+                  value: "2027-10-24T23:30:00"
+              - column:
+                  name: assembly_time
+                  value: "2027-10-24T18:30:00"
+              - column:
+                  name: registration_deadline
+                  value: "2027-10-10T23:59:00"
+            where: id = '018b0a10-7f35-7a11-b015-151515151428'
+
+        - update:
+            tableName: events
+            columns:
+              - column:
+                  name: start_time
+                  value: "2027-11-18T18:00:00"
+              - column:
+                  name: end_time
+                  value: "2027-11-18T20:30:00"
+              - column:
+                  name: assembly_time
+                  value: "2027-11-18T17:45:00"
+              - column:
+                  name: registration_deadline
+                  value: "2027-11-10T12:00:00"
+            where: id = '018b0a10-7f35-7a11-b015-151515151429'
+
+        - update:
+            tableName: events
+            columns:
+              - column:
+                  name: start_time
+                  value: "2027-01-14T19:00:00"
+              - column:
+                  name: end_time
+                  value: "2027-01-14T20:30:00"
+              - column:
+                  name: assembly_time
+                  value: "2027-01-14T18:45:00"
+              - column:
+                  name: registration_deadline
+                  value: "2027-01-05T12:00:00"
+            where: id = '018b0a10-7f35-7a11-b015-151515151430'
+
+        - insert:
+            tableName: evententries
+            columns:
+              - column: { name: status, value: "OPEN" }
+              - column: { name: event_id, value: "018b0a10-7f35-7a11-b015-151515151423" }
+              - column: { name: member_id, value: "019cd7f9-fe99-7fc3-850b-29c2b2b301f2" }

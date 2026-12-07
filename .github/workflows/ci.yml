@@ -1,0 +1,133 @@
+name: CI
+on:
+  pull_request:
+
+jobs:
+  liquibase:
+    name: LiquiBase
+    runs-on: self-hosted
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: liquibase/setup-liquibase@v2
+        with:
+          version: '5.0.0'
+          edition: 'community'
+      - name: Start Postgres
+        run: docker compose up -d
+      - name: Extract PostgreSQL version
+        run: |
+          echo "POSTGRES_VERSION=$(mvn -q \
+            -f backend/pom.xml \
+            -Dexec.executable=echo \
+            -Dexec.args='${postgresql.version}' \
+            --non-recursive exec:exec)" >> $GITHUB_ENV
+      - name: Download PostgreSQL driver
+        run: |
+          mkdir -p liquibase-lib
+          curl -L -o liquibase-lib/postgresql.jar \
+            https://jdbc.postgresql.org/download/postgresql-${POSTGRES_VERSION}.jar
+      - name: Validate Changelog
+        run: |
+          liquibase \
+            --classpath=liquibase-lib/postgresql.jar \
+            validate \
+            --changelog-file=backend/src/main/resources/db/changelog/db.changelog-master.yaml \
+            --url=jdbc:postgresql://localhost:5432/vereinsmanager \
+            --username=dev-user \
+            --password=dev-password
+
+  sonarqube:
+    name: SonarQube
+    runs-on: self-hosted
+
+    env:
+      MAIL_HOST: ${{ secrets.MAIL_HOST }}
+      MAIL_PORT: ${{ secrets.MAIL_PORT }}
+      MAIL_USERNAME: ${{ secrets.MAIL_USERNAME }}
+      MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
+      MAIL_FROMADDRESS: ${{ secrets.MAIL_FROMADDRESS }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Extract Java version
+        run: |
+          echo "JAVA_VERSION=$(mvn -q \
+            -f backend/pom.xml \
+            -Dexec.executable=echo \
+            -Dexec.args='${java.version}' \
+            --non-recursive exec:exec)" >> $GITHUB_ENV
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Start Postgres
+        run: docker compose up -d
+
+      - name: Build backend
+        run: mvn -B -f backend/pom.xml clean verify
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: './frontend/package.json'
+
+      - name: Build frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npx orval
+          npm run compile
+          npm run test -- --coverage
+
+      - name: SonarQube Scan
+        uses: SonarSource/sonarqube-scan-action@v6
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+        with:
+          args: >
+            -Dsonar.projectKey=Zirkusverein_Clubmanager_3fc76982-8c61-4aef-ae4c-d3efe41be72d
+            -Dsonar.projectName=Clubmanager
+            -Dsonar.java.binaries=backend/target/classes
+            -Dsonar.coverage.jacoco.xmlReportPaths=backend/target/site/jacoco/jacoco.xml
+            -Dsonar.javascript.lcov.reportPaths=frontend/coverage/lcov.info
+
+      - name: SonarQube Quality Gate
+        uses: SonarSource/sonarqube-quality-gate-action@v1
+        timeout-minutes: 5
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+  spotless:
+    name: Spotless
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract Java version
+        run: |
+          echo "JAVA_VERSION=$(mvn -q \
+            -f backend/pom.xml \
+            -Dexec.executable=echo \
+            -Dexec.args='${java.version}' \
+            --non-recursive exec:exec)" >> $GITHUB_ENV
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Spotless check
+        run: mvn -B -f backend/pom.xml spotless:check

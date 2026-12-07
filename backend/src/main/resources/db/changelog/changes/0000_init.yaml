@@ -1,0 +1,765 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0000_1
+      author: Florin Buffet
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - createTable:
+            columns:
+              - column:
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_user_account
+                  name: id
+                  type: UUID
+              - column:
+                  constraints:
+                    nullable: false
+                  name: email
+                  type: VARCHAR(255)
+              - column:
+                  name: password
+                  type: VARCHAR(255)
+            tableName: user_account
+  - changeSet:
+      id: 0000_2
+      author: Florin Buffet
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addUniqueConstraint:
+            columnNames: email
+            constraintName: uc_user_account_email
+            tableName: user_account
+  - changeSet:
+      id: 0000_3
+      author: Florin Buffet
+      changes:
+        - sql:
+            dbms: postgresql
+            sql: >
+              ALTER TABLE user_account
+              ADD CONSTRAINT chk_user_account_email_format
+              CHECK (email ~* '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$');
+  - changeSet:
+      id: 0000_4
+      author: Florin Buffet
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - createTable:
+            columns:
+              - column:
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_member
+                  name: id
+                  type: UUID
+              - column:
+                  constraints:
+                    nullable: false
+                  name: email
+                  type: VARCHAR(255)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: first_name
+                  type: VARCHAR(255)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: last_name
+                  type: VARCHAR(255)
+              - column:
+                  name: birth_date
+                  type: DATE
+              - column:
+                  name: street
+                  type: VARCHAR(100)
+              - column:
+                  name: city
+                  type: VARCHAR(100)
+              - column:
+                  name: postcode
+                  type: VARCHAR(10)
+              - column:
+                  name: country
+                  type: VARCHAR(3)
+              - column:
+                  name: phone
+                  type: VARCHAR(20)
+              - column:
+                  name: guardian_id
+                  type: UUID
+              - column:
+                  name: join_date
+                  type: DATE
+              - column:
+                  name: ahv
+                  type: VARCHAR(255)
+              - column:
+                  name: gender
+                  type: VARCHAR(6)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: user_account_id
+                  type: UUID
+            tableName: member
+  - changeSet:
+      id: 0000_5
+      author: Florin Buffet
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addUniqueConstraint:
+            columnNames: email
+            constraintName: uc_member_email
+            tableName: member
+        - addUniqueConstraint:
+            columnNames: user_account_id
+            constraintName: uc_member_user_account
+            tableName: member
+  - changeSet:
+      id: 0000_6
+      author: Florin Buffet
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: guardian_id
+            baseTableName: member
+            constraintName: fk_member_on_guardian
+            referencedColumnNames: id
+            referencedTableName: member
+            onDelete: RESTRICT
+        - addForeignKeyConstraint:
+            baseColumnNames: user_account_id
+            baseTableName: member
+            constraintName: fk_member_on_user_account
+            referencedColumnNames: id
+            referencedTableName: user_account
+  - changeSet:
+      id: 0000_7
+      author: Florin Buffet
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE member
+              ADD CONSTRAINT chk_member_country_iso3 CHECK (LENGTH(country) = 3);
+              ALTER TABLE member
+              ADD CONSTRAINT chk_member_gender_enum CHECK (gender IN ('MALE', 'FEMALE', 'OTHER'));
+
+  - changeSet:
+      id: 0000_8
+      author: Pascal Howald
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      context: dev
+      changes:
+        - insert:
+            tableName: user_account
+            columns:
+              - column: { name: id, value: "019cd7f9-fe99-7fc3-850b-29c2b2b301f2" }
+              - column: { name: email, value: "max.mustermann@test.ch" }
+              - column: { name: password, value: "$argon2id$v=19$m=16384,t=2,p=1$Qz+8JQpZTGWIdmVukJSqpQ$Fp1ajyihp5BbpvbciUznfcypPHRo2FDvD0NbZUEAtRc" }
+        - insert:
+            tableName: member
+            columns:
+              - column: { name: id, value: "019cd7f9-fe99-7fc3-850b-29c2b2b301f2" }
+              - column: { name: user_account_id, value: "019cd7f9-fe99-7fc3-850b-29c2b2b301f2" }
+              - column: { name: email, value: "max.mustermann@test.ch" }
+              - column: { name: first_name, value: "Max" }
+              - column: { name: last_name, value: "Mustermann" }
+              - column: { name: birth_date, valueDate: "2000-01-01" }
+              - column: { name: street, value: "Bahnhofstrasse 1" }
+              - column: { name: city, value: "Zürich" }
+              - column: { name: postcode, value: "8001" }
+              - column: { name: country, value: "CHE" }
+              - column: { name: phone, value: "+41791234567" }
+              - column: { name: guardian_id, value: null }
+              - column: { name: join_date, valueDate: "2024-01-01" }
+              - column: { name: ahv, value: "756.1234.5678.97" }
+              - column: { name: gender, value: "MALE" }
+
+        - insert:
+            tableName: user_account
+            columns:
+              - column: { name: id, value: "018f0a10-7b21-7a11-b001-111111111111" }
+              - column: { name: email, value: "anna.meier@test.ch" }
+              - column: { name: password, value: "$argon2id$v=19$m=16384,t=2,p=1$QzGvL/zI8XnTjSLqB8nO6A$dAhzaSKcltnKjZK7e91CLltIYqGpCZsEWEpvbNdhGaA" }
+        - insert:
+            tableName: member
+            columns:
+              - column: { name: id, value: "018f0a10-7b21-7a11-b001-111111111111" }
+              - column: { name: user_account_id, value: "018f0a10-7b21-7a11-b001-111111111111" }
+              - column: { name: email, value: "anna.meier@test.ch" }
+              - column: { name: first_name, value: "Anna" }
+              - column: { name: last_name, value: "Meier" }
+              - column: { name: birth_date, valueDate: "1985-03-12" }
+              - column: { name: street, value: "Seestrasse 12" }
+              - column: { name: city, value: "Zürich" }
+              - column: { name: postcode, value: "8002" }
+              - column: { name: country, value: "CHE" }
+              - column: { name: phone, value: "+41791111111" }
+              - column: { name: guardian_id, value: null }
+              - column: { name: join_date, valueDate: "2023-01-10" }
+              - column: { name: ahv, value: "756.0000.0001.01" }
+              - column: { name: gender, value: "FEMALE" }
+
+        - insert:
+            tableName: user_account
+            columns:
+              - column: { name: id, value: "018f0a10-7b22-7a11-b002-222222222222" }
+              - column: { name: email, value: "peter.meier@test.ch" }
+              - column: { name: password, value: "temporary" }
+        - insert:
+            tableName: member
+            columns:
+              - column: { name: id, value: "018f0a10-7b22-7a11-b002-222222222222" }
+              - column: { name: user_account_id, value: "018f0a10-7b22-7a11-b002-222222222222" }
+              - column: { name: email, value: "peter.meier@test.ch" }
+              - column: { name: first_name, value: "Peter" }
+              - column: { name: last_name, value: "Meier" }
+              - column: { name: birth_date, valueDate: "1982-07-02" }
+              - column: { name: street, value: "Seestrasse 12" }
+              - column: { name: city, value: "Zürich" }
+              - column: { name: postcode, value: "8002" }
+              - column: { name: country, value: "CHE" }
+              - column: { name: phone, value: "+41792222222" }
+              - column: { name: guardian_id, value: null }
+              - column: { name: join_date, valueDate: "2023-01-10" }
+              - column: { name: ahv, value: "756.0000.0002.02" }
+              - column: { name: gender, value: "MALE" }
+
+        - insert:
+            tableName: user_account
+            columns:
+              - column: { name: id, value: "018f0a10-7b23-7a11-b003-333333333333" }
+              - column: { name: email, value: "luca.meier@test.ch" }
+              - column: { name: password, value: "temporary" }
+        - insert:
+            tableName: member
+            columns:
+              - column: { name: id, value: "018f0a10-7b23-7a11-b003-333333333333" }
+              - column: { name: user_account_id, value: "018f0a10-7b23-7a11-b003-333333333333" }
+              - column: { name: email, value: "luca.meier@test.ch" }
+              - column: { name: first_name, value: "Luca" }
+              - column: { name: last_name, value: "Meier" }
+              - column: { name: birth_date, valueDate: "2012-05-10" }
+              - column: { name: street, value: "Seestrasse 12" }
+              - column: { name: city, value: "Zürich" }
+              - column: { name: postcode, value: "8002" }
+              - column: { name: country, value: "CHE" }
+              - column: { name: phone, value: "+41793333333" }
+              - column: { name: guardian_id, value: "018f0a10-7b21-7a11-b001-111111111111" }
+              - column: { name: join_date, valueDate: "2024-02-01" }
+              - column: { name: ahv, value: "756.0000.0003.03" }
+              - column: { name: gender, value: "MALE" }
+
+        - insert:
+            tableName: user_account
+            columns:
+              - column: { name: id, value: "018f0a10-7b24-7a11-b004-444444444444" }
+              - column: { name: email, value: "mia.meier@test.ch" }
+              - column: { name: password, value: "temporary" }
+        - insert:
+            tableName: member
+            columns:
+              - column: { name: id, value: "018f0a10-7b24-7a11-b004-444444444444" }
+              - column: { name: user_account_id, value: "018f0a10-7b24-7a11-b004-444444444444" }
+              - column: { name: email, value: "mia.meier@test.ch" }
+              - column: { name: first_name, value: "Mia" }
+              - column: { name: last_name, value: "Meier" }
+              - column: { name: birth_date, valueDate: "2015-09-21" }
+              - column: { name: street, value: "Seestrasse 12" }
+              - column: { name: city, value: "Zürich" }
+              - column: { name: postcode, value: "8002" }
+              - column: { name: country, value: "CHE" }
+              - column: { name: phone, value: "+41794444444" }
+              - column: { name: guardian_id, value: "018f0a10-7b22-7a11-b002-222222222222" }
+              - column: { name: join_date, valueDate: "2024-02-01" }
+              - column: { name: ahv, value: "756.0000.0004.04" }
+              - column: { name: gender, value: "FEMALE" }
+
+        - insert:
+            tableName: user_account
+            columns:
+              - column: { name: id, value: "018f0a10-7b25-7a11-b005-555555555555" }
+              - column: { name: email, value: "sara.keller@test.ch" }
+              - column: { name: password, value: "temporary" }
+        - insert:
+            tableName: member
+            columns:
+              - column: { name: id, value: "018f0a10-7b25-7a11-b005-555555555555" }
+              - column: { name: user_account_id, value: "018f0a10-7b25-7a11-b005-555555555555" }
+              - column: { name: email, value: "sara.keller@test.ch" }
+              - column: { name: first_name, value: "Sara" }
+              - column: { name: last_name, value: "Keller" }
+              - column: { name: birth_date, valueDate: "1988-11-03" }
+              - column: { name: street, value: "Bahnhofstrasse 5" }
+              - column: { name: city, value: "Winterthur" }
+              - column: { name: postcode, value: "8400" }
+              - column: { name: country, value: "CHE" }
+              - column: { name: phone, value: "+41795555555" }
+              - column: { name: guardian_id, value: null }
+              - column: { name: join_date, valueDate: "2023-05-01" }
+              - column: { name: ahv, value: "756.0000.0005.05" }
+              - column: { name: gender, value: "FEMALE" }
+
+        - insert:
+            tableName: user_account
+            columns:
+              - column: { name: id, value: "018f0a10-7b26-7a11-b006-666666666666" }
+              - column: { name: email, value: "tom.keller@test.ch" }
+              - column: { name: password, value: "temporary" }
+        - insert:
+            tableName: member
+            columns:
+              - column: { name: id, value: "018f0a10-7b26-7a11-b006-666666666666" }
+              - column: { name: user_account_id, value: "018f0a10-7b26-7a11-b006-666666666666" }
+              - column: { name: email, value: "tom.keller@test.ch" }
+              - column: { name: first_name, value: "Tom" }
+              - column: { name: last_name, value: "Keller" }
+              - column: { name: birth_date, valueDate: "2010-04-17" }
+              - column: { name: street, value: "Bahnhofstrasse 5" }
+              - column: { name: city, value: "Winterthur" }
+              - column: { name: postcode, value: "8400" }
+              - column: { name: country, value: "CHE" }
+              - column: { name: phone, value: "+41796666666" }
+              - column: { name: guardian_id, value: "018f0a10-7b25-7a11-b005-555555555555" }
+              - column: { name: join_date, valueDate: "2024-03-01" }
+              - column: { name: ahv, value: "756.0000.0006.06" }
+              - column: { name: gender, value: "MALE" }
+
+        - insert:
+            tableName: user_account
+            columns:
+              - column: { name: id, value: "018f0a10-7b26-7a11-b006-777777777777" }
+              - column: { name: email, value: "markus.keller@test.ch" }
+              - column: { name: password, value: "temporary" }
+        - insert:
+            tableName: member
+            columns:
+              - column: { name: id, value: "018f0a10-7b27-7a11-b007-777777777777" }
+              - column: { name: user_account_id, value: "018f0a10-7b26-7a11-b006-777777777777" }
+              - column: { name: email, value: "markus.keller@test.ch" }
+              - column: { name: first_name, value: "Markus" }
+              - column: { name: last_name, value: "Keller" }
+              - column: { name: birth_date, valueDate: "1986-06-14" }
+              - column: { name: street, value: "Bahnhofstrasse 5" }
+              - column: { name: city, value: "Winterthur" }
+              - column: { name: postcode, value: "8400" }
+              - column: { name: country, value: "CHE" }
+              - column: { name: phone, value: "+41797777777" }
+              - column: { name: guardian_id, value: null }
+              - column: { name: join_date, valueDate: "2023-05-01" }
+              - column: { name: ahv, value: "756.0000.0007.07" }
+              - column: { name: gender, value: "MALE" }
+
+        - insert:
+            tableName: user_account
+            columns:
+              - column: { name: id, value: "018f0a10-7b28-7a11-b008-888888888888" }
+              - column: { name: email, value: "lena.keller@test.ch" }
+              - column: { name: password, value: "$argon2id$v=19$m=16384,t=2,p=1$HzUSL8onQMxBT8OOy6maYg$qun+UD/My6/IaUhyTEEew72bCPrrDvYedoD+bGJGQyo" }
+        - insert:
+            tableName: member
+            columns:
+              - column: { name: id, value: "018f0a10-7b28-7a11-b008-888888888888" }
+              - column: { name: user_account_id, value: "018f0a10-7b28-7a11-b008-888888888888" }
+              - column: { name: email, value: "lena.keller@test.ch" }
+              - column: { name: first_name, value: "Lena" }
+              - column: { name: last_name, value: "Keller" }
+              - column: { name: birth_date, valueDate: "2013-12-03" }
+              - column: { name: street, value: "Bahnhofstrasse 5" }
+              - column: { name: city, value: "Winterthur" }
+              - column: { name: postcode, value: "8400" }
+              - column: { name: country, value: "CHE" }
+              - column: { name: phone, value: "+41798888888" }
+              - column: { name: guardian_id, value: "018f0a10-7b27-7a11-b007-777777777777" }
+              - column: { name: join_date, valueDate: "2024-03-01" }
+              - column: { name: ahv, value: "756.0000.0008.08" }
+              - column: { name: gender, value: "FEMALE" }
+
+        - insert:
+            tableName: user_account
+            columns:
+              - column: { name: id, value: "018f0a10-7b28-7a11-b008-999999999999" }
+              - column: { name: email, value: "daniel.huber@test.ch" }
+              - column: { name: password, value: "$argon2id$v=19$m=16384,t=2,p=1$hExSB5pKQ6WGvpkppy6gyw$C4ncyQbzoQ1NSQqZdMnRHebDHQ+OTFf0XjFWfPWGVCI" }
+        - insert:
+            tableName: member
+            columns:
+              - column: { name: id, value: "018f0a10-7b29-7a11-b009-999999999999" }
+              - column: { name: user_account_id, value: "018f0a10-7b28-7a11-b008-999999999999" }
+              - column: { name: email, value: "daniel.huber@test.ch" }
+              - column: { name: first_name, value: "Daniel" }
+              - column: { name: last_name, value: "Huber" }
+              - column: { name: birth_date, valueDate: "1990-02-20" }
+              - column: { name: street, value: "Marktgasse 3" }
+              - column: { name: city, value: "Bern" }
+              - column: { name: postcode, value: "3011" }
+              - column: { name: country, value: "CHE" }
+              - column: { name: phone, value: "+41799999999" }
+              - column: { name: guardian_id, value: null }
+              - column: { name: join_date, valueDate: "2022-09-10" }
+              - column: { name: ahv, value: "756.0000.0009.09" }
+              - column: { name: gender, value: "MALE" }
+
+        - insert:
+            tableName: user_account
+            columns:
+              - column: { name: id, value: "018f0a10-7b30-7a11-b010-101010101010" }
+              - column: { name: email, value: "laura.huber@test.ch" }
+              - column: { name: password, value: "temporary" }
+        - insert:
+            tableName: member
+            columns:
+              - column: { name: id, value: "018f0a10-7b30-7a11-b010-101010101010" }
+              - column: { name: user_account_id, value: "018f0a10-7b30-7a11-b010-101010101010" }
+              - column: { name: email, value: "laura.huber@test.ch" }
+              - column: { name: first_name, value: "Laura" }
+              - column: { name: last_name, value: "Huber" }
+              - column: { name: birth_date, valueDate: "1992-08-15" }
+              - column: { name: street, value: "Marktgasse 3" }
+              - column: { name: city, value: "Bern" }
+              - column: { name: postcode, value: "3011" }
+              - column: { name: country, value: "CHE" }
+              - column: { name: phone, value: "+41791111112" }
+              - column: { name: guardian_id, value: null }
+              - column: { name: join_date, valueDate: "2022-09-10" }
+              - column: { name: ahv, value: "756.0000.0010.10" }
+              - column: { name: gender, value: "FEMALE" }
+
+        - insert:
+            tableName: user_account
+            columns:
+              - column: { name: id, value: "018f0a10-7b31-7a11-b011-111111111110" }
+              - column: { name: email, value: "noah.huber@test.ch" }
+              - column: { name: password, value: "temporary" }
+        - insert:
+            tableName: member
+            columns:
+              - column: { name: id, value: "018f0a10-7b31-7a11-b011-111111111110" }
+              - column: { name: user_account_id, value: "018f0a10-7b31-7a11-b011-111111111110" }
+              - column: { name: email, value: "noah.huber@test.ch" }
+              - column: { name: first_name, value: "Noah" }
+              - column: { name: last_name, value: "Huber" }
+              - column: { name: birth_date, valueDate: "2016-06-01" }
+              - column: { name: street, value: "Marktgasse 3" }
+              - column: { name: city, value: "Bern" }
+              - column: { name: postcode, value: "3011" }
+              - column: { name: country, value: "CHE" }
+              - column: { name: phone, value: "+41791111113" }
+              - column: { name: guardian_id, value: "018f0a10-7b30-7a11-b010-101010101010" }
+              - column: { name: join_date, valueDate: "2024-01-01" }
+              - column: { name: ahv, value: "756.0000.0011.11" }
+              - column: { name: gender, value: "MALE" }
+
+        - insert:
+            tableName: user_account
+            columns:
+              - column: { name: id, value: "018f0a10-7b32-7a11-b012-121212121212" }
+              - column: { name: email, value: "sophie.frei@test.ch" }
+              - column: { name: password, value: "temporary" }
+        - insert:
+            tableName: member
+            columns:
+              - column: { name: id, value: "018f0a10-7b32-7a11-b012-121212121212" }
+              - column: { name: user_account_id, value: "018f0a10-7b32-7a11-b012-121212121212" }
+              - column: { name: email, value: "sophie.frei@test.ch" }
+              - column: { name: first_name, value: "Sophie" }
+              - column: { name: last_name, value: "Frei" }
+              - column: { name: birth_date, valueDate: "1995-10-09" }
+              - column: { name: street, value: "Dorfstrasse 22" }
+              - column: { name: city, value: "Luzern" }
+              - column: { name: postcode, value: "6003" }
+              - column: { name: country, value: "CHE" }
+              - column: { name: phone, value: "+41791111114" }
+              - column: { name: guardian_id, value: null }
+              - column: { name: join_date, valueDate: "2023-06-12" }
+              - column: { name: ahv, value: "756.0000.0012.12" }
+              - column: { name: gender, value: "FEMALE" }
+
+        - insert:
+            tableName: user_account
+            columns:
+              - column: { name: id, value: "018f0a10-7b33-7a11-b013-131313131313" }
+              - column: { name: email, value: "jan.frei@test.ch" }
+              - column: { name: password, value: "temporary" }
+        - insert:
+            tableName: member
+            columns:
+              - column: { name: id, value: "018f0a10-7b33-7a11-b013-131313131313" }
+              - column: { name: user_account_id, value: "018f0a10-7b33-7a11-b013-131313131313" }
+              - column: { name: email, value: "jan.frei@test.ch" }
+              - column: { name: first_name, value: "Jan" }
+              - column: { name: last_name, value: "Frei" }
+              - column: { name: birth_date, valueDate: "1993-01-18" }
+              - column: { name: street, value: "Dorfstrasse 22" }
+              - column: { name: city, value: "Luzern" }
+              - column: { name: postcode, value: "6003" }
+              - column: { name: country, value: "CHE" }
+              - column: { name: phone, value: "+41791111115" }
+              - column: { name: guardian_id, value: null }
+              - column: { name: join_date, valueDate: "2023-06-12" }
+              - column: { name: ahv, value: "756.0000.0013.13" }
+              - column: { name: gender, value: "MALE" }
+
+        - insert:
+            tableName: user_account
+            columns:
+              - column: { name: id, value: "018f0a10-7b34-7a11-b014-141414141414" }
+              - column: { name: email, value: "tim.frei@test.ch" }
+              - column: { name: password, value: "temporary" }
+
+        - insert:
+            tableName: member
+            columns:
+              - column: { name: id, value: "018f0a10-7b34-7a11-b014-141414141414" }
+              - column: { name: user_account_id, value: "018f0a10-7b34-7a11-b014-141414141414" }
+              - column: { name: email, value: "tim.frei@test.ch" }
+              - column: { name: first_name, value: "Tim" }
+              - column: { name: last_name, value: "Frei" }
+              - column: { name: birth_date, valueDate: "2014-07-11" }
+              - column: { name: street, value: "Dorfstrasse 22" }
+              - column: { name: city, value: "Luzern" }
+              - column: { name: postcode, value: "6003" }
+              - column: { name: country, value: "CHE" }
+              - column: { name: phone, value: "+41791111116" }
+              - column: { name: guardian_id, value: "018f0a10-7b32-7a11-b012-121212121212" }
+              - column: { name: join_date, valueDate: "2024-01-15" }
+              - column: { name: ahv, value: "756.0000.0014.14" }
+              - column: { name: gender, value: "MALE" }
+
+        - insert:
+            tableName: user_account
+            columns:
+              - column: { name: id, value: "018f0a10-7b35-7a11-b015-151515151515" }
+              - column: { name: email, value: "nina.wyss@test.ch" }
+              - column: { name: password, value: "temporary" }
+        - insert:
+            tableName: member
+            columns:
+              - column: { name: id, value: "018f0a10-7b35-7a11-b015-151515151515" }
+              - column: { name: user_account_id, value: "018f0a10-7b35-7a11-b015-151515151515" }
+              - column: { name: email, value: "nina.wyss@test.ch" }
+              - column: { name: first_name, value: "Nina" }
+              - column: { name: last_name, value: "Wyss" }
+              - column: { name: birth_date, valueDate: "1989-04-25" }
+              - column: { name: street, value: "Hauptstrasse 8" }
+              - column: { name: city, value: "St. Gallen" }
+              - column: { name: postcode, value: "9000" }
+              - column: { name: country, value: "CHE" }
+              - column: { name: guardian_id, value: null }
+              - column: { name: join_date, valueDate: "2021-08-01" }
+
+        - insert:
+            tableName: user_account
+            columns:
+              - column: { name: id, value: "018f0a10-7b36-7a11-b016-161616161616" }
+              - column: { name: email, value: "roman.wyss@test.ch" }
+              - column: { name: password, value: "temporary" }
+        - insert:
+            tableName: member
+            columns:
+              - column: { name: id, value: "018f0a10-7b36-7a11-b016-161616161616" }
+              - column: { name: user_account_id, value: "018f0a10-7b36-7a11-b016-161616161616" }
+              - column: { name: email, value: "roman.wyss@test.ch" }
+              - column: { name: first_name, value: "Roman" }
+              - column: { name: last_name, value: "Wyss" }
+              - column: { name: birth_date, valueDate: "1987-12-05" }
+              - column: { name: street, value: "Hauptstrasse 8" }
+              - column: { name: city, value: "St. Gallen" }
+              - column: { name: postcode, value: "9000" }
+              - column: { name: country, value: "CHE" }
+              - column: { name: phone, value: "+41791111118" }
+              - column: { name: guardian_id, value: null }
+              - column: { name: join_date, valueDate: "2021-08-01" }
+              - column: { name: ahv, value: "756.0000.0016.16" }
+              - column: { name: gender, value: "MALE" }
+
+        - insert:
+            tableName: user_account
+            columns:
+              - column: { name: id, value: "018f0a10-7b37-7a11-b017-171717171717" }
+              - column: { name: email, value: "lisa.wyss@test.ch" }
+              - column: { name: password, value: "temporary" }
+        - insert:
+            tableName: member
+            columns:
+              - column: { name: id, value: "018f0a10-7b37-7a11-b017-171717171717" }
+              - column: { name: user_account_id, value: "018f0a10-7b37-7a11-b017-171717171717" }
+              - column: { name: email, value: "lisa.wyss@test.ch" }
+              - column: { name: first_name, value: "Lisa" }
+              - column: { name: last_name, value: "Wyss" }
+              - column: { name: birth_date, valueDate: "2011-03-19" }
+              - column: { name: phone, value: "+41791111119" }
+              - column: { name: guardian_id, value: "018f0a10-7b35-7a11-b015-151515151515" }
+              - column: { name: join_date, valueDate: "2024-01-15" }
+              - column: { name: ahv, value: "756.0000.0017.17" }
+              - column: { name: gender, value: "FEMALE" }
+
+        - insert:
+            tableName: user_account
+            columns:
+              - column: { name: id, value: "018f0a10-7b38-7a11-b018-181818181818" }
+              - column: { name: email, value: "marco.baumann@test.ch" }
+              - column: { name: password, value: "temporary" }
+        - insert:
+            tableName: member
+            columns:
+              - column: { name: id, value: "018f0a10-7b38-7a11-b018-181818181818" }
+              - column: { name: user_account_id, value: "018f0a10-7b38-7a11-b018-181818181818" }
+              - column: { name: email, value: "marco.baumann@test.ch" }
+              - column: { name: first_name, value: "Marco" }
+              - column: { name: last_name, value: "Baumann" }
+              - column: { name: phone, value: "+41791111120" }
+              - column: { name: guardian_id, value: null }
+              - column: { name: join_date, valueDate: "2022-02-01" }
+              - column: { name: ahv, value: "756.0000.0018.18" }
+              - column: { name: gender, value: "MALE" }
+
+        - insert:
+            tableName: user_account
+            columns:
+              - column: { name: id, value: "018f0a10-7b39-7a11-b019-191919191919" }
+              - column: { name: email, value: "eva.baumann@test.ch" }
+              - column: { name: password, value: "temporary" }
+        - insert:
+            tableName: member
+            columns:
+              - column: { name: id, value: "018f0a10-7b39-7a11-b019-191919191919" }
+              - column: { name: user_account_id, value: "018f0a10-7b39-7a11-b019-191919191919" }
+              - column: { name: email, value: "eva.baumann@test.ch" }
+              - column: { name: first_name, value: "Eva" }
+              - column: { name: last_name, value: "Baumann" }
+              - column: { name: street, value: "Industriestrasse 10" }
+              - column: { name: city, value: "Basel" }
+              - column: { name: postcode, value: "4051" }
+              - column: { name: country, value: "CHE" }
+              - column: { name: phone, value: "+41791111121" }
+              - column: { name: guardian_id, value: null }
+
+        - insert:
+            tableName: user_account
+            columns:
+              - column: { name: id, value: "018f0a10-7b40-7a11-b020-202020202020" }
+              - column: { name: email, value: "leo.baumann@test.ch" }
+              - column: { name: password, value: "temporary" }
+        - insert:
+            tableName: member
+            columns:
+              - column: { name: id, value: "018f0a10-7b40-7a11-b020-202020202020" }
+              - column: { name: user_account_id, value: "018f0a10-7b40-7a11-b020-202020202020" }
+              - column: { name: email, value: "leo.baumann@test.ch" }
+              - column: { name: first_name, value: "Leo" }
+              - column: { name: last_name, value: "Baumann" }
+              - column: { name: birth_date, valueDate: "2017-11-05" }
+              - column: { name: guardian_id, value: "018f0a10-7b38-7a11-b018-181818181818" }
+              - column: { name: gender, value: "OTHER" }
+  - changeSet:
+      id: 0000_9
+      author: Florin Buffet
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - createTable:
+            columns:
+              - column:
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_email
+                  name: id
+                  type: UUID
+              - column:
+                  constraints:
+                    nullable: false
+                  name: recipient_id
+                  type: UUID
+              - column:
+                  constraints:
+                    nullable: false
+                  name: sender_id
+                  type: UUID
+              - column:
+                  constraints:
+                    nullable: false
+                  name: subject
+                  type: VARCHAR(64)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: html_body
+                  type: TEXT
+              - column:
+                  constraints:
+                    nullable: false
+                  name: msg_body
+                  type: VARCHAR(255)
+              - column:
+                  name: error_message
+                  type: VARCHAR(255)
+              - column:
+                  name: sent_date
+                  type: DATETIME
+            tableName: email
+  - changeSet:
+      id: 0000_10
+      author: Florin Buffet
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: recipient_id
+            baseTableName: email
+            constraintName: fk_email_on_recipient
+            referencedColumnNames: id
+            referencedTableName: member
+        - addForeignKeyConstraint:
+            baseColumnNames: sender_id
+            baseTableName: email
+            constraintName: fk_email_on_sender
+            referencedColumnNames: id
+            referencedTableName: member
+  - changeSet:
+      id: 0000_11
+      author: Florin Buffet
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - createTable:
+            columns:
+              - column:
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_email_attachment
+                  name: id
+                  type: UUID
+              - column:
+                  constraints:
+                    nullable: false
+                  name: file_name
+                  type: VARCHAR(255)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: content_type
+                  type: VARCHAR(255)
+              - column:
+                  name: data
+                  type: bytea
+              - column:
+                  constraints:
+                    nullable: false
+                  name: email_id
+                  type: UUID
+            tableName: email_attachment
+  - changeSet:
+      id: 0000_12
+      author: Florin Buffet
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: email_id
+            baseTableName: email_attachment
+            constraintName: fk_email_attachment_on_email
+            referencedColumnNames: id
+            referencedTableName: email

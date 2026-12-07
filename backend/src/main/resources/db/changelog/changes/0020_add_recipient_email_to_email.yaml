@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0020_1
+      author: Florin Buffet
+      changes:
+        - addColumn:
+            tableName: email
+            columns:
+              - column:
+                  name: recipient_email_address
+                  type: varchar(255)
+        - dropNotNullConstraint:
+            tableName: email
+            columnName: recipient_id
+            columnDataType: uuid

@@ -1,0 +1,13 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "Vereinsmanager Postgres",
+      "Group": "Servers",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "vereinsmanager",
+      "Username": "vereinsmanager-user",
+      "SSLMode": "prefer"
+    }
+  }
+}

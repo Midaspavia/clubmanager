@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0004_1
+      author: Leo Widmer
+      changes:
+        - addUniqueConstraint:
+            columnNames: name
+            constraintName: uc_group_name
+            tableName: groups
+        - addUniqueConstraint:
+            columnNames: short_name
+            constraintName: uc_group_short_name
+            tableName: groups

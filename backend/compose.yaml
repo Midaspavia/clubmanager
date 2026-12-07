@@ -1,0 +1,22 @@
+name: clubmanager
+services:
+  postgres:
+    image: postgres:latest
+    container_name: dev-vereinsmanager-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: vereinsmanager
+      POSTGRES_USER: dev-user
+      POSTGRES_PASSWORD: dev-password
+    ports:
+      - "5432:5432"
+    volumes:
+      - dev-vereinsmanager-postgres:/var/lib/postgresql
+    networks:
+      - dev-vereinsmanager-network
+
+volumes:
+  dev-vereinsmanager-postgres:
+
+networks:
+  dev-vereinsmanager-network:

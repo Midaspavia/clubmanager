@@ -1,0 +1,167 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0010_1
+      author: Leo Widmer
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - createTable:
+            tableName: evententries
+            columns:
+              - column:
+                  name: member_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_evententry
+              - column:
+                  name: event_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_evententry
+              - column:
+                  name: status
+                  type: VARCHAR(100)
+  - changeSet:
+      id: 0010_2
+      author: Leo Widmer
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - createTable:
+            tableName: events
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_event
+              - column:
+                  name: name
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description
+                  type: TEXT
+              - column:
+                  name: start_time
+                  type: DATETIME
+              - column:
+                  name: end_time
+                  type: DATETIME
+  - changeSet:
+      id: 0010_3
+      author: Leo Widmer
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - createTable:
+            tableName: event_invited_group
+            columns:
+              - column:
+                  name: event_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_event_invited_group
+              - column:
+                  name: group_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_event_invited_group
+  - changeSet:
+      id: 0010_4
+      author: Leo Widmer
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: member_id
+            baseTableName: evententries
+            constraintName: fk_evententries_on_member
+            referencedColumnNames: id
+            referencedTableName: member
+
+        - addForeignKeyConstraint:
+            baseColumnNames: event_id
+            baseTableName: evententries
+            constraintName: fk_evententries_on_event
+            referencedColumnNames: id
+            referencedTableName: events
+  - changeSet:
+      id: 0010_5
+      author: Leo Widmer
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: event_id
+            baseTableName: event_invited_group
+            constraintName: fk_event_invited_group_on_event
+            referencedColumnNames: id
+            referencedTableName: events
+
+        - addForeignKeyConstraint:
+            baseColumnNames: group_id
+            baseTableName: event_invited_group
+            constraintName: fk_event_invited_group_on_group
+            referencedColumnNames: id
+            referencedTableName: groups
+
+  - changeSet:
+      id: 0010_6
+      author: Malo Jaboulet
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addColumn:
+            tableName: events
+            columns:
+              - column:
+                  name: organiser_id
+                  type: UUID
+              - column:
+                 name: type
+                 type: VARCHAR(100)
+              - column:
+                  name: location_name
+                  type: VARCHAR(100)
+              - column:
+                  name: location_street
+                  type: VARCHAR(100)
+              - column:
+                  name: location_city
+                  type: VARCHAR(100)
+              - column:
+                  name: location_postcode
+                  type: VARCHAR(20)
+              - column:
+                  name: location_country
+                  type: VARCHAR(100)
+              - column:
+                  name: registration_deadline
+                  type: DATETIME
+              - column:
+                  name: assembly_time
+                  type: DATETIME
+              - column:
+                  name: material
+                  type: VARCHAR(1000)
+              - column:
+                  name: misc
+                  type: VARCHAR(1000)
+
+  - changeSet:
+      id: 0010_7
+      author: Malo Jaboulet
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: organiser_id
+            baseTableName: events
+            constraintName: fk_events_on_organiser
+            referencedColumnNames: id
+            referencedTableName: member

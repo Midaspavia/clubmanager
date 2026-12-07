@@ -1,0 +1,275 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+:root {
+    --background: #FFFFFF;
+    --foreground: #1A1A2E;
+
+    --card: #FFFFFF;
+    --card-foreground: #1A1A2E;
+    --card-background: #F8F8F8;
+
+    --popover: #FFFFFF;
+    --popover-foreground: #1A1A2E;
+
+    --primary: #2E2E4D;
+    --primary-foreground: #FAFAFF;
+
+    --secondary: #F7F7FF;
+    --secondary-foreground: #2E2E4D;
+
+    --muted: #F7F7FF;
+    --muted-foreground: #7A7A9D;
+
+    --accent: #F7F7FF;
+    --accent-foreground: #2E2E4D;
+
+    --destructive: #CF5844;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: #EDEDF5;
+    --input: #EDEDF5;
+    --ring: #B4B4D1;
+
+    --radius: 0.625rem;
+
+    --chart-1: #D89552;
+
+    --chart-2: #5CC9C9;
+
+    --chart-3: #4D4D8A;
+
+    --chart-4: #E6D655;
+
+    --chart-5: #DDB855;
+
+    --sidebar: #FAFAFF;
+
+    --sidebar-foreground: #1A1A2E;
+
+    --sidebar-primary: #2E2E4D;
+
+    --sidebar-primary-foreground: #FAFAFF;
+
+    --sidebar-accent: #F7F7FF;
+
+    --sidebar-accent-foreground: #2E2E4D;
+
+    --sidebar-border: #EDEDF5;
+
+    --sidebar-ring: #B4B4D1;
+
+    --preview-window-background: var(--muted);
+    --preview-window-foreground: var(--foreground);
+    --preview-window-meta: var(--muted-foreground);
+    --preview-window-surface: var(--card);
+    --preview-window-border: var(--border);
+    --preview-window-header: var(--accent);
+    --preview-window-row-alt: var(--background);
+}
+
+.dark {
+    --background: #1A1A2E;
+    --foreground: #FAFAFF;
+
+    --card: #2E2E4D;
+    --card-foreground: #FAFAFF;
+
+    --popover: #2E2E4D;
+    --popover-foreground: #FAFAFF;
+
+    --primary: #EDEDF5;
+    --primary-foreground: #2E2E4D;
+
+    --secondary: #3A3A5C;
+    --secondary-foreground: #FAFAFF;
+
+    --muted: #3A3A5C;
+    --muted-foreground: #B4B4D1;
+
+    --accent: #3A3A5C;
+    --accent-foreground: #FAFAFF;
+
+    --destructive: #E86B56;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: #FFFFFF1A;
+    --input: #FFFFFF26;
+    --ring: #7D7DA3;
+    --chart-1: #5C5CAD;
+    --chart-2: #70D9A0;
+    --chart-3: #DDB855;
+    --chart-4: #B366D9;
+    --chart-5: #D96B52;
+    --sidebar: #2E2E4D;
+    --sidebar-foreground: #FAFAFF;
+    --sidebar-primary: #5C5CAD;
+    --sidebar-primary-foreground: #FAFAFF;
+    --sidebar-accent: #3A3A5C;
+    --sidebar-accent-foreground: #FAFAFF;
+    --sidebar-border: #FFFFFF1A;
+    --sidebar-ring: #7D7DA3;
+}
+
+@layer base {
+    * {
+        @apply border-border;
+        @apply border-border outline-ring/50;
+    }
+
+    body {
+        @apply bg-background text-foreground;
+    }
+}
+
+@theme inline {
+    --radius-sm: calc(var(--radius) - 4px);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) + 4px);
+    --radius-2xl: calc(var(--radius) + 8px);
+    --radius-3xl: calc(var(--radius) + 12px);
+    --radius-4xl: calc(var(--radius) + 16px);
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-card-background: var(--card-background);
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-destructive: var(--destructive);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+    --color-sidebar: var(--sidebar);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-ring: var(--sidebar-ring);
+}
+
+@layer components {
+    .badge-base {
+        @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium;
+    }
+
+    .badge-default {
+        @apply bg-primary text-primary-foreground;
+    }
+
+    .badge-secondary {
+        @apply bg-secondary text-secondary-foreground;
+    }
+
+    .badge-outline {
+        @apply border border-border text-foreground;
+    }
+
+    .csv-import-success {
+        @apply mb-4 rounded-2xl border border-chart-2/40 bg-chart-2/10 p-4 text-sm text-foreground;
+    }
+
+    .scroll-area {
+        scrollbar-width: thin;
+        scrollbar-color: var(--color-ring) var(--color-muted);
+    }
+
+    .scroll-area::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+    }
+
+    .scroll-area::-webkit-scrollbar-track {
+        background: var(--color-muted);
+    }
+
+    .scroll-area::-webkit-scrollbar-thumb {
+        background-color: var(--color-ring);
+        border-radius: 9999px;
+        border: 2px solid var(--color-muted);
+    }
+}
+
+.success-alert {
+    background-color: #fef2f2;
+    border: 1px solid #d0feca;
+    color: #6ab91c;
+    padding: 1rem;
+    border-radius: 0.25rem;
+    margin-top: 1rem;
+}
+
+/* Rich Text Editor Styling */
+.prose-editor {
+    padding: 0.5rem 1rem;
+    min-height: 250px;
+}
+
+.prose-editor .ProseMirror {
+    min-height: 220px;
+    outline: none;
+}
+
+/* Link-Styling */
+.prose-editor .ProseMirror a {
+    color: #1976d2;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.prose-editor .ProseMirror a:hover {
+    color: #1565c0;
+}
+
+/* List-Styling */
+.prose-editor .ProseMirror ul {
+    list-style-type: disc;
+    padding-left: 1.5rem;
+    margin: 0.5rem 0;
+}
+
+.prose-editor .ProseMirror ol {
+    list-style-type: decimal;
+    padding-left: 1.5rem;
+    margin: 0.5rem 0;
+}
+
+.prose-editor .ProseMirror li {
+    margin-bottom: 0.25rem;
+}
+
+.prose-editor .ProseMirror li p {
+    margin: 0;
+}
+
+/* Image-Styling */
+.prose-editor .ProseMirror img {
+    max-width: 100%;
+    height: auto;
+    margin: 0.5rem 0;
+}
+
+/* Placeholder */
+.prose-editor .ProseMirror p.is-editor-empty:first-child::before {
+    content: 'Ihre Nachricht';
+    color: rgba(0, 0, 0, 0.38);
+    float: left;
+    height: 0;
+    pointer-events: none;
+}

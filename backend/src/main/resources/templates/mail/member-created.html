@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <title th:text="'Willkommen bei ' + #{club.name}"></title>
+    <link rel="icon" href="/static/logo.png" type="image/png">
+</head>
+<body>
+<p>Hallo <span th:text="${memberName}"></span></p>
+<p>Es wurde soeben ein Account für dich bei uns erstellt.
+    Du kannst das Passwort selbst setzen mit der Passwort-Zurücksetzungsfunktion des Vereinsportales.</p>
+<a th:href="${resetLink}">Neues Passwort setzen</a>
+<p>Falls das nicht korrekt ist oder du Fragen hast, melde dich bitte beim <span th:text="#{club.name}"></span> Team.</p>
+<p>Vielen Dank und sportliche Grüsse<br/>
+    <span th:text="#{club.name}"></span></p>
+</body>
+</html>

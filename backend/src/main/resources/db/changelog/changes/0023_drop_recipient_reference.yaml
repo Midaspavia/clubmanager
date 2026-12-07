@@ -1,0 +1,8 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0023_1
+      author: Florin Buffet
+      changes:
+        - dropColumn:
+            tableName: email
+            columnName: recipient_id

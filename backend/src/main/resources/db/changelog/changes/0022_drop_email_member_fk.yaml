@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0022_1
+      author: Leo Widmer
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - dropForeignKeyConstraint:
+            baseTableName: email
+            constraintName: fk_email_on_recipient
+        - dropForeignKeyConstraint:
+            baseTableName: email
+            constraintName: fk_email_on_sender

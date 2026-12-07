@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <title>E-Mail-Adresse geändert</title>
+    <link rel="icon" href="/static/logo.png" type="image/png">
+</head>
+<body>
+<p>Hallo <span th:text="${memberName}"></span></p>
+<p>Deine E-Mail-Adresse wurde erfolgreich geändert von <strong><span th:text="${oldEmail}"></span></strong> auf <strong><span th:text="${newEmail}"></span></strong>.</p>
+<p>Falls du diese Änderung nicht selbst durchgeführt hast, kontaktiere bitte das <span th:text="#{club.name}"></span> Team.</p>
+<p>Vielen Dank und sportliche Grüsse<br/>
+    <span th:text="#{club.name}"></span></p>
+</body>
+</html>
